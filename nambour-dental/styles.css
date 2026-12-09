@@ -477,3 +477,12 @@ footer .spacer { flex: 1; }
 .ndp-sig b { font-size: 14px; color: #111; }
 .ndp-contact { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); margin-top: 4px; }
 .ndp-foot { font-size: 11.5px; color: var(--faint); text-align: center; padding: 12px 8px 0; }
+.pay-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.pay-amt { display: grid; gap: 4px; }
+.pay-input { display: inline-flex; align-items: center; gap: 4px; font-size: 26px; font-weight: 700; border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; width: 200px; }
+.pay-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pay-input input { all: unset; width: 100%; font: inherit; }
+.btn.sm { padding: 5px 10px; font-size: 13px; min-height: 0; }
+.btn.sm svg { width: 14px; height: 14px; }
+.pay-input input::-webkit-outer-spin-button, .pay-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pay-input input { -moz-appearance: textfield; }

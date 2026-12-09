@@ -779,7 +779,6 @@
     return `<div class="grid" style="gap:16px">${stats(rows)}
       <div class="card">
         <div class="toolbar">
-          <button class="btn primary" data-act="record-pay">${ic("plus")} Record payment</button>
           <span class="search-wrap">${ic("search")}<input class="search" id="search" type="search" aria-label="Search patients" title="Search patients" value="${esc(S.q)}" data-act="search"></span>
           <span class="muted small">${show.length} of ${rows.length}</span>
           <span class="spacer"></span>
@@ -788,10 +787,10 @@
         </div>
         <div class="toolbar" style="gap:6px">${chips.map((c) => `<button class="chip ${f === c[0] ? "on" : ""}" data-act="filter" data-f="${c[0]}">${c[1]}</button>`).join("")}</div>
         <div class="table-wrap"><table class="t stack">
-          <thead><tr><th>Patient</th><th>Treatment</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Owing</th><th>Status</th><th>Next step</th></tr></thead>
+          <thead><tr><th>Patient</th><th>Treatment</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Owing</th><th>Status</th><th>Next step</th><th></th></tr></thead>
           <tbody>${show.map((r) => `<tr class="click" data-act="row" data-id="${r.id}" tabindex="0">
             <td><b>${r.name}</b></td><td class="hide-phone">${r.plan}</td><td class="num hide-phone">${money(r.total)}</td><td class="num hide-phone">${money(r.paid)}</td>
-            <td class="num"><b>${money(Math.max(0, r.total - r.paid))}</b></td><td>${statusPill(r.status)}</td><td class="muted small">${r.next}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">No patients match.</td></tr>`}</tbody>
+            <td class="num"><b>${money(Math.max(0, r.total - r.paid))}</b></td><td>${statusPill(r.status)}</td><td class="muted small">${r.next}</td><td class="num">${r.total > r.paid && r.status !== "quote" ? `<button class="btn sm" data-act="record-pay" data-id="${r.id}" title="Record a payment from ${esc(r.name)}">${ic("coins")} Payment</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="8" class="muted">No patients match.</td></tr>`}</tbody>
         </table></div>
       </div></div>`;
   }
@@ -820,20 +819,22 @@
         ${owing > 0 ? `<button class="btn" data-act="remind" data-id="${r.id}">${ic("mail")} Send reminder</button><button class="btn primary" data-act="record-pay" data-id="${r.id}">${ic("plus")} Record payment</button>` : `<button class="btn" data-act="close">Close</button>`}
       </div>`);
   }
+  const instalment = (r) => { const m = r.inst && r.inst.match(/of (\d+)/); return m ? Math.round(r.total / +m[1]) : 0; };
   function payModal(id) {
-    const rows = boardRows().filter((r) => r.total > r.paid);
-    const pre = rows.find((r) => r.id === id) || rows[0];
-    if (!pre) { toast("Nobody owes anything. Nice."); return; }
-    modal(`${modalHead("Record payment")}
+    const r = boardRows().find((x) => x.id === id && x.total > x.paid);
+    if (!r) { toast("Nothing owing for this patient"); return; }
+    const owing = r.total - r.paid, inst = Math.min(instalment(r), owing);
+    const opts = [inst ? ["inst", `Instalment ${money(inst)}`, inst] : null, ["full", `All owing ${money(owing)}`, owing]].filter(Boolean);
+    const first = opts[0][2];
+    modal(`${modalHead(`${r.name} paid`, r.plan)}
       <div class="modal-body">
-        <label class="grid" style="gap:4px"><span class="small"><b>Patient</b></span>
-          <select class="search" id="payWho" style="width:100%">${rows.map((r) => `<option value="${r.id}" ${r.id === pre.id ? "selected" : ""}>${r.name} (owes ${money(r.total - r.paid)})</option>`).join("")}</select></label>
-        <label class="grid" style="gap:4px"><span class="small"><b>Amount</b></span>
-          <input class="search" id="payAmt" type="number" min="1" step="1" inputmode="decimal" style="width:160px" value="${Math.min(500, pre.total - pre.paid)}" data-autofocus></label>
-        <label class="grid" style="gap:4px"><span class="small"><b>Paid by</b></span>
-          <select class="search" id="payHow" style="width:200px"><option>Card at the desk</option><option>Bank transfer</option><option>Health fund claim</option><option>Cash</option></select></label>
+        <input type="hidden" id="payWho" value="${r.id}">
+        <div class="pay-opts">${opts.map((o, k) => `<button class="chip ${k === 0 ? "on" : ""}" data-act="pay-pick" data-v="${o[2]}">${o[1]}</button>`).join("")}</div>
+        <label class="pay-amt"><span class="small muted">Amount</span><span class="pay-input">$<input id="payAmt" type="number" min="1" step="1" inputmode="decimal" value="${first}" data-autofocus></span></label>
+        <div class="pay-opts" role="radiogroup" aria-label="Paid by">${["Card", "Health fund", "Transfer", "Cash"].map((m, k) => `<button class="chip ${k === 0 ? "on" : ""}" role="radio" aria-checked="${k === 0}" data-act="pay-how" data-v="${m}">${m}</button>`).join("")}</div>
       </div>
       <div class="modal-foot"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-pay">${ic("check")} Save</button></div>`);
+    const a = $("#payAmt"); if (a) { a.focus(); a.select(); }
   }
   function importModal() {
     modal(`${modalHead("Import from Excel", "Bring the current patient list over once. After that, this board keeps itself up to date.")}
@@ -986,12 +987,14 @@
       case "filter": S.filter = el.dataset.f; renderManager("money"); break;
       case "row": rowModal(+el.dataset.id); break;
       case "remind": closeModal(); toast("Reminder sent (demo: nothing is really sent)"); break;
-      case "record-pay": payModal(el.dataset.id ? +el.dataset.id : null); break;
+      case "record-pay": e.stopPropagation(); payModal(+el.dataset.id); break;
+      case "pay-pick": el.parentElement.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === el)); $("#payAmt").value = el.dataset.v; break;
+      case "pay-how": el.parentElement.querySelectorAll(".chip").forEach((c) => { c.classList.toggle("on", c === el); c.setAttribute("aria-checked", c === el); }); break;
       case "save-pay": {
         const who = +$("#payWho").value, amt = Math.round(+$("#payAmt").value);
         if (!amt || amt <= 0) { $("#payAmt").focus(); return; }
         const r = boardRows().find((x) => x.id === who); const capped = Math.min(amt, r.total - r.paid);
-        S.payments[who] = (S.payments[who] || 0) + capped; closeModal(); toast(`${money(capped)} recorded for ${r.name}, receipt emailed (demo)`); renderManager(S.sub || "money"); break;
+        S.payments[who] = (S.payments[who] || 0) + capped; const how = ($("[data-act=pay-how].on") || {}).dataset?.v || "Card"; closeModal(); toast(`${money(capped)} ${how.toLowerCase()} payment recorded for ${r.name}, receipt emailed (demo)`); renderManager(S.sub || "money"); break;
       }
       case "import": importModal(); break;
       case "do-import": closeModal(); toast("12 patients imported, all matched to their files (demo)"); break;
@@ -1035,6 +1038,7 @@
     if (el.classList.contains("editable")) S.noteEdited = true;
   });
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.id === "payAmt") { e.preventDefault(); const b = $("[data-act=save-pay]"); if (b) b.click(); return; }
     if (e.key === "Escape") { closeModal(); closePop(); }
     if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-act=row]")) { e.preventDefault(); rowModal(+e.target.dataset.id); }
     if ((e.key === "Enter" || e.key === " ") && e.target.matches(".kcard")) { e.preventDefault(); rowModal(+e.target.dataset.id); }
