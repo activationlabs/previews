@@ -558,7 +558,7 @@
 
   const STAGES = [["quote", "Quote sent", "blue"], ["signed", "Signed", "green"], ["deposit", "Deposit and lab", "amber"], ["plan", "Paying off", "violet"], ["overdue", "Overdue", "red"], ["paid", "Paid", "green"]];
 
-  const who = (k, label) => `<button class="who" data-act="contact" data-c="${k}" aria-haspopup="dialog">${label}</button>`;
+  const who = (k, label, kind = "patient") => `<button class="who ${kind}" data-act="contact" data-c="${k}" aria-haspopup="dialog">${label}</button>`;
   function contactPop(btn) {
     closePop();
     const c = D.contacts[btn.dataset.c]; if (!c) return;
@@ -578,10 +578,10 @@
   function handoverCard() {
     return `<div class="card handover"><div class="ho-head"><span class="ho-ic">${ic("handover")}</span><b>Handover</b><span class="muted small">Sue, Wed 5:40pm</span></div>
       <ul class="ho-list">
-        <li>${who("ruth", "Ruth Kim")} has her denture try-in tomorrow 9:30 and the lab still hasn't sent it. Ring them first thing.</li>
+        <li>${who("ruth", "Ruth Kim")} has her denture try-in tomorrow 9:30 and ${who("lab", "the lab", "org")} still hasn't sent it. Ring them first thing.</li>
         <li>${who("liam", "Liam O'Connor")} said he'd pay the $410 today. If nothing by lunch, call him.</li>
         <li>${who("george", "George Patel")} is now on apixaban. Dr Shin needs to see that before his extraction.</li>
-        <li>${who("a2", "Composite A2")} is down to 2. Please order today, we'll run out early next week.</li>
+        <li>${who("a2", "Composite A2", "stock")} is down to 2. Please order today, we'll run out early next week.</li>
       </ul></div>`;
   }
 

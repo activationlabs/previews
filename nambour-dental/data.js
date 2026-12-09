@@ -91,7 +91,8 @@ window.DEMO = {
 
   // Sample contacts. Numbers are from ACMA's ranges set aside for fiction.
   contacts: {
-    ruth: { name: "Ruth Kim", rows: [["Mobile", "0491 570 156", "tel"], ["Email", "ruth.kim@example.com", "mail"]], note: "Prefers a call before 10am.", also: { name: "Coastline Dental Lab", rows: [["Phone", "(07) 5550 2143", "tel"], ["Case", "CL-20417, upper partial denture", ""]], note: "Ask for Mark in dispatch." } },
+    ruth: { name: "Ruth Kim", rows: [["Mobile", "0491 570 156", "tel"], ["Email", "ruth.kim@example.com", "mail"]], note: "Prefers a call before 10am. Try-in Fri 11 Dec, 9:30." },
+    lab: { name: "Coastline Dental Lab", rows: [["Phone", "(07) 5550 2143", "tel"], ["Email", "dispatch@example.com", "mail"], ["Case", "CL-20417, Ruth Kim, upper partial denture", ""]], note: "Ask for Mark in dispatch." },
     liam: { name: "Liam O'Connor", rows: [["Mobile", "0491 570 157", "tel"], ["Email", "liam.oconnor@example.com", "mail"]], note: "Best after 4pm. Two emails unanswered." },
     george: { name: "George Patel", rows: [["Mobile", "0491 570 158", "tel"], ["Email", "george.patel@example.com", "mail"], ["GP", "Dr L. Moore, Nambour Medical, (07) 5550 3380", "tel"]], note: "Extraction 47 booked Tue 15 Dec, 2pm." },
     a2: { name: "Composite A2", rows: [["Supplier", "Coast Dental Supplies, (07) 5550 6612", "tel"], ["Item", "Universal composite A2, 4g syringe", ""], ["Usual order", "6 syringes", ""]], note: "Ordered online last time, account NDP-1182.", order: true }
