@@ -100,14 +100,14 @@
       ["shield", "var(--green-soft)", "var(--green)", "Patient says yes", "Consent recorded in the chart"],
       ["mic", "var(--accent-soft)", "var(--accent)", "It listens while you work", "Phone on the bench, no typing"],
       ["tooth", "var(--amber-soft)", "var(--amber)", "Dental note, not a GP note", "FDI teeth, item numbers, recall, letters"],
-      ["sync", "var(--blue-soft)", "var(--blue)", "Straight into Dental4Windows", "Notes, chart, plan, recall. No copy and paste"],
+      ["sync", "var(--blue-soft)", "var(--blue)", "Straight into Dental4Windows / Web", "Notes, chart, plan, recall. No copy and paste"],
       ["coins", "var(--violet-soft)", "var(--violet)", "Quote, sign, chase, get paid", "Your practice manager's day, done for her"]
     ];
     app.innerHTML = `
       <section class="hero">
         <div>
           <h1>Your notes write themselves, and land in the chart.</h1>
-          <p class="lead">A dental assistant for Nambour Dental: it listens to the consult, writes a proper dental note, puts it into Dental4Windows for you, then helps Grace turn the plan into a signed quote and money in the bank.</p>
+          <p class="lead">A dental assistant for Nambour Dental: it listens to the consult, writes a proper dental note, puts it into Dental4Windows or Dental4Web for you, then helps Grace turn the plan into a signed quote and money in the bank.</p>
           <p class="ko ko-text">원장님, 진료 노트부터 견적과 미수금 관리까지, 치과에 맞춘 AI 비서를 2분 안에 보여드립니다.</p>
           <div class="row">
             <a class="btn primary big" href="#/scribe">${ic("play")} Start the 2-minute demo</a>
@@ -122,7 +122,7 @@
         <a class="card pillar" href="#/scribe">
           <div class="badge-ico" style="background:var(--accent-soft);color:var(--accent)">${ic("mic")}</div>
           <h3>Dental scribe</h3>
-          <ul><li>Consent first, on the record</li><li>Live transcript of the consult</li><li>SOAP note, tooth chart, item numbers</li><li>Patient summary and referral letter</li><li>Syncs to Dental4Windows</li></ul>
+          <ul><li>Consent first, on the record</li><li>Live transcript of the consult</li><li>SOAP note, tooth chart, item numbers</li><li>Patient summary and referral letter</li><li>Syncs to Dental4Windows and Dental4Web</li></ul>
           <span class="go">Try it ${ic("arrow")}</span>
         </a>
         <a class="card pillar" href="#/manager">
@@ -143,7 +143,7 @@
         <div class="table-wrap"><table>
           <thead><tr><th></th><th>General medical scribe</th><th>Chairside for dentists</th></tr></thead>
           <tbody>
-            <tr><td>Gets the note into your practice software</td><td class="no">You copy and paste it</td><td class="yes">Writes it into Dental4Windows</td></tr>
+            <tr><td>Gets the note into your practice software</td><td class="no">You copy and paste it</td><td class="yes">Writes it into Dental4Windows or Dental4Web</td></tr>
             <tr><td>Speaks dentistry</td><td class="no">GP-style note</td><td class="yes">FDI tooth numbers, surfaces, odontogram</td></tr>
             <tr><td>Item numbers</td><td class="no">None</td><td class="yes">ADA schedule items, fees, fund estimate</td></tr>
             <tr><td>After the consult</td><td class="no">Stops at the note</td><td class="yes">Quote, e-signature, chase-ups, money owed</td></tr>
