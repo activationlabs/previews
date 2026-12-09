@@ -328,7 +328,6 @@
   }
 
   // ----- Note -----
-  const src = (t) => { const l = D.script.find((x) => x.t === t); return `<span class="src" title="${l ? esc((l.who === "dr" ? "Dr Shin: " : l.who === "pt" ? "Margaret: " : "Sue: ") + l.text) : ""}">${t}</span>`; };
   function noteView() {
     const tabs = [["note", "Clinical note"], ["items", "Item numbers"], ["recall", "Recall and bookings"], ["patient", "For the patient"], ["referral", "Referral letter"]];
     if (S.noteTab === "chart") S.noteTab = "note";
@@ -350,33 +349,32 @@
     const t = S.noteTab;
     if (t === "note" && S.noteHTML) return `<div class="note" id="noteDoc">${S.noteHTML}</div>`;
     if (t === "note") return `<div class="note" id="noteDoc">
-      <div class="warn-banner" style="margin-bottom:16px">${ic("pen")} One thing to confirm: anaesthetic and material for the 46 filling were not said out loud.</div>
-      <h4>Subjective</h4>
-      <p class="editable" contenteditable="true">Sharp pain upper right on biting, 3 weeks, worse on release; cold sensitive, settles in 1 to 2 seconds. ${src("0:21")} Recurrent soreness lower left wisdom tooth region, twice this year. ${src("1:38")}</p>
-      <p class="editable" contenteditable="true">Medical history: hypertension, amlodipine. No allergies. No changes. ${src("0:33")}</p>
-      <h4>Objective</h4>
-      <ul>
-        <li class="editable" data-tooth="16" contenteditable="true"><button class="tref" contenteditable="false" data-act="tooth" data-n="16">16</button> large MOD amalgam, crack line through mesiolingual cusp. Bite test positive on release, cold normal and brief, not tender to percussion. ${src("1:09")}</li>
-        <li class="editable" data-tooth="46" contenteditable="true"><button class="tref" contenteditable="false" data-act="tooth" data-n="46">46</button> occlusal caries; bitewings show shallow dentine involvement. ${src("2:01")}</li>
-        <li class="editable" data-tooth="38" contenteditable="true"><button class="tref" contenteditable="false" data-act="tooth" data-n="38">38</button> partially erupted, operculum inflamed. ${src("1:31")}</li>
-        <li class="editable" contenteditable="true">Calculus lower anteriors. Gingiva otherwise healthy. ${src("2:01")}</li>
-        <li class="editable" contenteditable="true">Radiographs: 2 bitewings (022 x2).</li>
-      </ul>
-      <h4>Assessment</h4>
-      <ul>
-        <li class="editable" data-tooth="16" contenteditable="true">16 cracked tooth (mesiolingual cusp), pulp vital.</li>
-        <li class="editable" data-tooth="46" contenteditable="true">46 occlusal caries.</li>
-        <li class="editable" data-tooth="38" contenteditable="true">38 recurrent pericoronitis.</li>
-      </ul>
-      <h4>Plan</h4>
-      <ul>
-        <li class="editable" contenteditable="true">Today: scale and clean, topical fluoride, 46 O composite. <mark style="background:var(--amber-soft)">Local anaesthetic and material: to confirm.</mark> ${src("2:12")}</li>
-        <li class="editable" data-tooth="16" contenteditable="true"><button class="tref" contenteditable="false" data-act="tooth" data-n="16">16</button> ceramic crown (613) with provisional (631). Gold crown discussed as alternative; risk of fracture and loss of tooth if untreated explained. Quote and fund estimate by practice manager. Avoid hard chewing on the right. ${src("2:24")}</li>
-        <li class="editable" data-tooth="38" contenteditable="true"><button class="tref" contenteditable="false" data-act="tooth" data-n="38">38</button> referral to oral surgeon for removal; OPG at surgeon. ${src("2:46")}</li>
-        <li class="editable" contenteditable="true">Recall 6 months: exam, scale and clean. ${src("3:08")}</li>
-      </ul>
-      <h4>Consent</h4>
-      <p class="editable" contenteditable="true">Verbal consent for AI note-taking at ${S.consentAt || "10:00"}. Treatment options, risks and costs discussed; patient to receive written quote.</p>
+      <div class="warn-banner" style="margin-bottom:14px">${ic("pen")} One thing to confirm: anaesthetic and material for the 46 filling were not said out loud.</div>
+      <section class="nblock"><h4>Subjective</h4><div class="nb-body" contenteditable="true">
+        <p>Sharp pain upper right on biting, 3 weeks, worse on release; cold sensitive, settles in 1 to 2 seconds. Recurrent soreness lower left wisdom tooth region, twice this year.</p>
+        <p>Medical history: hypertension, amlodipine. No allergies. No changes.</p>
+      </div></section>
+      <section class="nblock"><h4>Objective</h4><div class="nb-body" contenteditable="true"><ul>
+        <li data-tooth="16"><button class="tref" contenteditable="false" data-act="tooth" data-n="16">16</button> large MOD amalgam, crack line through mesiolingual cusp. Bite test positive on release, cold normal and brief, not tender to percussion.</li>
+        <li data-tooth="46"><button class="tref" contenteditable="false" data-act="tooth" data-n="46">46</button> occlusal caries; bitewings show shallow dentine involvement.</li>
+        <li data-tooth="38"><button class="tref" contenteditable="false" data-act="tooth" data-n="38">38</button> partially erupted, operculum inflamed.</li>
+        <li>Calculus lower anteriors. Gingiva otherwise healthy.</li>
+        <li>Radiographs: 2 bitewings (022 x2).</li>
+      </ul></div></section>
+      <section class="nblock"><h4>Assessment</h4><div class="nb-body" contenteditable="true"><ul>
+        <li data-tooth="16">16 cracked tooth (mesiolingual cusp), pulp vital.</li>
+        <li data-tooth="46">46 occlusal caries.</li>
+        <li data-tooth="38">38 recurrent pericoronitis.</li>
+      </ul></div></section>
+      <section class="nblock"><h4>Plan</h4><div class="nb-body" contenteditable="true"><ul>
+        <li>Today: scale and clean, topical fluoride, 46 O composite. <mark style="background:var(--amber-soft)">Local anaesthetic and material: to confirm.</mark></li>
+        <li data-tooth="16"><button class="tref" contenteditable="false" data-act="tooth" data-n="16">16</button> ceramic crown (613) with provisional (631). Gold crown discussed as alternative; risk of fracture and loss of tooth if untreated explained. Quote and fund estimate by practice manager. Avoid hard chewing on the right.</li>
+        <li data-tooth="38"><button class="tref" contenteditable="false" data-act="tooth" data-n="38">38</button> referral to oral surgeon for removal; OPG at surgeon.</li>
+        <li>Recall 6 months: exam, scale and clean.</li>
+      </ul></div></section>
+      <section class="nblock"><h4>Consent</h4><div class="nb-body" contenteditable="true">
+        <p>Verbal consent for AI note-taking at ${S.consentAt || "10:00"}. Treatment options, risks and costs discussed; patient to receive written quote.</p>
+      </div></section>
     </div>`;
     if (t === "chart") return chartHTML();
     if (t === "items") {
@@ -397,38 +395,36 @@
         <div class="slot" style="grid-template-columns:1fr auto" data-nb-host><div><b>${r[0]}</b><div class="muted small">${r[1]} · ${r[2]}</div></div>
         <button class="btn" data-act="recall" data-i="${i}">${r[3] === "Set in recall" ? ic("check") + " Set" : r[3]}</button></div>`).join("")}</div>`;
     if (t === "patient") {
-      const en = `<p><b>Hi Margaret, here is a summary of today's visit.</b></p>
+      const en = `<p>Hi Margaret,</p><p>Here is a summary of today's visit.</p>
         <p>We cleaned your teeth, put on fluoride, and filled a small hole in a lower right back tooth.</p>
         <p>The pain on the upper right is from a crack in a back tooth. A crown (a cap over the tooth) will hold it together and stop it splitting. Grace will send you a quote with your health fund estimate.</p>
         <p>Your lower left wisdom tooth keeps getting infected. We are referring you to an oral surgeon to have it taken out.</p>
-        <p><b>After today's filling:</b> your lip may stay numb for 2 to 3 hours, so avoid hot drinks and chewing until it wears off. Until the crown is done, chew on the left side and avoid hard food like nuts and ice.</p>
-        <p>Next check-up and clean: June 2027.</p>`;
-      const ko = `<p><b>마거릿 님, 오늘 진료 내용을 정리해 드립니다.</b></p>
+        <p>After today's filling, your lip may stay numb for 2 to 3 hours, so avoid hot drinks and chewing until it wears off. Until the crown is done, chew on the left side and avoid hard food like nuts and ice.</p>
+        <p>Your next check-up and clean is in June 2027. We'll email you two weeks before.</p><p>Kind regards,</p>`;
+      const ko = `<p>마거릿 님, 안녕하세요.</p><p>오늘 진료 내용을 정리해 드립니다.</p>
         <p>스케일링과 불소 도포를 하고, 오른쪽 아래 어금니의 작은 충치를 치료했습니다.</p>
         <p>오른쪽 위 통증은 어금니에 금이 가서 생긴 것입니다. 크라운(치아를 덮는 씌우개)을 하면 치아가 쪼개지지 않게 잡아 줍니다. 건강보험 예상 환급액이 들어간 견적서를 그레이스가 보내 드립니다.</p>
         <p>왼쪽 아래 사랑니에 염증이 반복되어, 발치를 위해 구강외과 선생님께 의뢰합니다.</p>
-        <p><b>오늘 치료 후:</b> 입술 마취가 2~3시간 정도 남을 수 있으니, 풀릴 때까지 뜨거운 음료와 씹는 것을 피해 주세요. 크라운 치료 전까지는 왼쪽으로 씹고, 견과류나 얼음 같은 딱딱한 음식은 피해 주세요.</p>
-        <p>다음 검진과 스케일링: 2027년 6월.</p>`;
+        <p>오늘 치료 후 입술 마취가 2~3시간 정도 남을 수 있으니, 풀릴 때까지 뜨거운 음료와 씹는 것을 피해 주세요. 크라운 치료 전까지는 왼쪽으로 씹고, 견과류나 얼음 같은 딱딱한 음식은 피해 주세요.</p>
+        <p>다음 검진과 스케일링은 2027년 6월입니다. 2주 전에 이메일로 알려 드릴게요.</p><p>감사합니다.</p>`;
       return `<div class="row" style="margin-bottom:14px">
           <button class="chip ${S.ko ? "" : "on"}" data-act="lang" data-ko="0">English</button>
           <button class="chip ${S.ko ? "on" : ""}" data-act="lang" data-ko="1">한국어</button>
           <span class="spacer"></span>
           <button class="btn" data-act="send-summary">${ic("send")} Send to Margaret</button></div>
-        <div class="email"><div class="email-head"><span><b>To:</b> ${D.patient.name}, by email</span><span class="muted">Plain words, no jargon. Reviewed by you before it goes.</span></div>
-        <div class="email-body ${S.ko ? "ko-text" : ""}">${S.ko ? ko : en}</div></div>`;
+        <div class="email"><div class="email-head"><span><b>From:</b> Dr Hector Shin, Nambour Dental Practice</span><span><b>To:</b> ${D.patient.name}</span><span><b>Subject:</b> ${S.ko ? "오늘 진료 내용 (Nambour Dental Practice)" : "Your visit today at Nambour Dental Practice"}</span></div>
+        ${brandEmail(S.ko ? ko : en, { name: S.ko ? "신오철 원장 (Dr Hector Shin)" : "Dr Hector Shin", role: S.ko ? "치과의사, Nambour Dental Practice" : "Dentist, Nambour Dental Practice", foot: S.ko ? "궁금한 점은 이 이메일에 답장하시거나 전화 주세요." : "Questions about today? Reply to this email or give us a call.", ko: S.ko, editable: true })}</div>`;
     }
     if (t === "referral") return `<div class="row" style="margin-bottom:14px" data-nb-host>
-        <span class="muted small spacer">Goes with today's bitewings attached. Sent as a secure message after you approve.</span>
+        <span class="muted small spacer">Today's bitewings attached. Sent as a secure message after you approve.</span>
         <button class="btn" data-act="nb" data-nb="Download as PDF: demo, not built yet. The synced letter is saved in the patient's correspondence.">${ic("download")} PDF</button></div>
-      <div class="email"><div class="email-head"><span><b>To:</b> Dr Alan Reid, Oral and Maxillofacial Surgeon (sample)</span><span><b>Re:</b> ${D.patient.name}, DOB ${D.patient.dob}</span></div>
-      <div class="email-body editable" contenteditable="true" style="margin:0">
-        <p>Dear Dr Reid,</p>
+      <div class="email"><div class="email-head"><span><b>To:</b> Dr Alan Reid, Oral and Maxillofacial Surgeon (sample)</span><span><b>Re:</b> ${D.patient.name}, DOB ${D.patient.dob}</span><span><b>Attached:</b> 2 bitewing radiographs, 10 Dec 2026</span></div>
+      ${brandEmail(`<p>Dear Dr Reid,</p>
         <p>Thank you for seeing Mrs Margaret Ellis, aged 54, for assessment and removal of her lower left third molar (38).</p>
         <p>The 38 is partially erupted with an inflamed operculum. Margaret reports two episodes of pericoronitis this year. An OPG has not been taken; I would be grateful if this could be arranged at your rooms.</p>
         <p>Medical history: hypertension, managed with amlodipine. No known drug allergies.</p>
         <p>Bitewing radiographs from today are attached. Please let me know if you need anything further.</p>
-        <p>Kind regards,<br>Dr Hector Shin<br>Nambour Dental (sample)</p>
-      </div></div>`;
+        <p>Kind regards,</p>`, { name: "Dr Hector Shin", role: "Dentist, Nambour Dental Practice", foot: "Confidential. Contains patient health information for the addressed clinician only.", editable: true })}</div>`;
     return "";
   }
 
@@ -761,11 +757,11 @@
     b.disabled = !(agreed && (S.sigMode === "draw" ? S.sigInk : typed));
   }
 
-  const brandEmail = (body) => `<div class="ndp-mail">
+  const brandEmail = (body, o = {}) => `<div class="ndp-mail${o.ko ? " ko-text" : ""}">
       <div class="ndp-head"><img src="img/ndp-logo.png" alt="Nambour Dental Practice" width="152" height="32"></div>
-      <div class="ndp-body">${body}</div>
-      <div class="ndp-sig"><img src="img/ndp-mark.png" alt="" width="28" height="31"><div><b>Grace</b><div>Practice Manager, Nambour Dental Practice</div><div class="ndp-contact"><span>(07) 5550 4410</span><span>hello@example.com</span><span>Nambour QLD 4560</span></div></div></div>
-      <div class="ndp-foot">You're receiving this because you have a treatment quote with us. Reply to this email with any questions.</div></div>`;
+      <div class="ndp-body"${o.editable ? ' contenteditable="true"' : ""}>${body}</div>
+      <div class="ndp-sig"><img src="img/ndp-mark.png" alt="" width="28" height="31"><div><b>${o.name || "Grace"}</b><div>${o.role || "Practice Manager, Nambour Dental Practice"}</div><div class="ndp-contact"><span>(07) 5550 4410</span><span>hello@example.com</span><span>Nambour QLD 4560</span></div></div></div>
+      <div class="ndp-foot">${o.foot || "You're receiving this because you have a treatment quote with us. Reply to this email with any questions."}</div></div>`;
 
   function chaseView(rows) {
     const waiting = rows.filter((r) => r.status === "quote");
@@ -1071,7 +1067,7 @@
     const el = e.target;
     if (el.dataset.act === "search") { S.q = el.value; const pos = el.selectionStart; renderManager("money"); const s = $("#search"); s.focus(); s.setSelectionRange(pos, pos); }
     if (el.dataset.act === "sigtype") checkSign();
-    if (el.classList.contains("editable")) S.noteEdited = true;
+    if (el.classList.contains("editable") || el.classList.contains("nb-body")) S.noteEdited = true;
     const nd = el.closest && el.closest("#noteDoc"); if (nd) S.noteHTML = nd.innerHTML;
     if (el.id === "toothLabel") { const n = +el.dataset.n; S.chartEdits[n] = Object.assign({}, S.chartEdits[n] || {}, { label: el.textContent }); }
   });
