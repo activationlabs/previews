@@ -48,7 +48,7 @@
     consent: null, consentAt: "", scribe: "consent", line: 0, word: 0, playing: false, speed: 1,
     noteTab: "note", tooth: 16, ko: false, syncStep: -1, pmsTab: "notes",
     quoteSent: false, opt: "A", pay: "full", signed: false, signedAt: "", sigMode: "draw", sigInk: false,
-    filter: "all", q: "", done: {}, chaseSel: 1, payments: {}, noteEdited: false, stage: {}, hoOpen: false, flags: { 3: true }
+    filter: "all", q: "", done: {}, chaseSel: 1, payments: {}, noteEdited: false, stage: {}, flags: { 3: true }
   });
   let S = fresh();
   let timer = null;
@@ -559,14 +559,12 @@
   const STAGES = [["quote", "Quote sent", "blue"], ["signed", "Signed", "green"], ["deposit", "Deposit and lab", "amber"], ["plan", "Paying off", "violet"], ["overdue", "Overdue", "red"], ["paid", "Paid", "green"]];
 
   function handoverCard() {
-    return `<details class="card handover" data-act="ho" ${S.hoOpen ? "open" : ""}>
-      <summary><span class="ho-ic">${ic("handover")}</span><span class="spacer"><b>Handover from yesterday</b><span class="muted small"> · Wed 9 Dec, written at 5:30pm from the day's notes, book and messages</span></span><span class="pill grey hide-phone">2 calls · 2 waiting · 2 changes</span></summary>
-      <div class="ho-body">
-        <div><h4>Call first thing</h4><ul><li>Liam O'Connor: $410 overdue, said on Tuesday he would pay Thursday</li><li>Lab: Ruth Kim's denture, try-in is Fri 11 Dec at 9:30, not dispatched yet</li></ul></div>
-        <div><h4>Waiting on</h4><ul><li>Hannah Lee: whitening quote opened 3 times, not signed</li><li>Oral surgeon: reply about George Patel's referral</li></ul></div>
-        <div><h4>Changed yesterday</h4><ul><li>Tom Barker moved his aligner check to 9:00 today</li><li>George Patel's medical history updated: now on apixaban</li></ul></div>
-        <div><h4>Left for today</h4><ul><li>Composite shade A2 running low (2 left), order placed</li><li>Sue is off Friday, Grace covers the front desk</li></ul></div>
-      </div></details>`;
+    return `<div class="card handover"><div class="ho-head"><span class="ho-ic">${ic("handover")}</span><b>Handover</b><span class="muted small">Sue, Wed 5:40pm</span></div>
+      <ul class="ho-list">
+        <li><b>Ruth Kim</b> has her denture try-in tomorrow 9:30 and the lab still hasn't sent it. Ring them first thing.</li>
+        <li><b>Liam O'Connor</b> said he'd pay the $410 today. If nothing by lunch, call him.</li>
+        <li><b>George Patel</b> is now on apixaban. Dr Shin needs to see that before his extraction.</li>
+      </ul></div>`;
   }
 
   function boardView(rows) {
@@ -978,7 +976,6 @@
       case "warmer": S.warm = !S.warm; ideaModal("reviews"); break;
     }
   });
-  document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("details.handover")) S.hoOpen = e.target.open; }, true);
   let dragId = null, overStage = null;
   const elOf = (e) => (e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement) || document.body;
   function moveCard(id, st) {
