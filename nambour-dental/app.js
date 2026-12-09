@@ -83,7 +83,7 @@
 
   // ---------- Router ----------
   function route() {
-    stopTimer(); closeModal();
+    stopTimer(); closeModal(); closePop();
     const h = location.hash.replace(/^#\/?/, "");
     const [page, sub] = h.split("/");
     document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on", a.dataset.page === (page || "home")));
@@ -558,18 +558,36 @@
 
   const STAGES = [["quote", "Quote sent", "blue"], ["signed", "Signed", "green"], ["deposit", "Deposit and lab", "amber"], ["plan", "Paying off", "violet"], ["overdue", "Overdue", "red"], ["paid", "Paid", "green"]];
 
+  const who = (k, label) => `<button class="who" data-act="contact" data-c="${k}" aria-haspopup="dialog">${label}</button>`;
+  function contactPop(btn) {
+    closePop();
+    const c = D.contacts[btn.dataset.c]; if (!c) return;
+    const line = (r) => `<div class="cp-row"><span class="muted small">${r[0]}</span>${r[2] === "tel" ? `<a href="tel:${r[1].replace(/.*?((?:\(0\d\) )?[0-9][0-9 ]{7,}).*/, "$1").replace(/[^0-9]/g, "")}">${esc(r[1])}</a>` : r[2] === "mail" ? `<a href="mailto:${esc(r[1])}">${esc(r[1])}</a>` : `<span>${esc(r[1])}</span>`}</div>`;
+    const block = (x) => `<div class="cp-block"><b>${esc(x.name)}</b>${x.rows.map(line).join("")}${x.note ? `<p class="muted small">${esc(x.note)}</p>` : ""}</div>`;
+    const p = document.createElement("div"); p.className = "pop"; p.id = "pop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", c.name);
+    p.innerHTML = `${block(c)}${c.also ? block(c.also) : ""}<div class="cp-foot">${c.order ? `<button class="btn primary" data-act="pop-done" data-msg="Order sent to Coast Dental Supplies (demo: nothing sent)">Order 6</button>` : `<button class="btn" data-act="pop-done" data-msg="Call logged on ${esc(c.name)}'s file (demo)">Log a call</button>`}</div>`;
+    document.body.appendChild(p);
+    const r = btn.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 24);
+    p.style.width = w + "px";
+    p.style.left = Math.max(12, Math.min(r.left + window.scrollX, window.scrollX + window.innerWidth - w - 12)) + "px";
+    p.style.top = (r.bottom + window.scrollY + 6) + "px";
+    btn.setAttribute("aria-expanded", "true"); p.dataset.for = btn.dataset.c;
+  }
+  function closePop() { const p = $("#pop"); if (p) p.remove(); document.querySelectorAll('.who[aria-expanded="true"]').forEach((b) => b.setAttribute("aria-expanded", "false")); }
+
   function handoverCard() {
     return `<div class="card handover"><div class="ho-head"><span class="ho-ic">${ic("handover")}</span><b>Handover</b><span class="muted small">Sue, Wed 5:40pm</span></div>
       <ul class="ho-list">
-        <li><b>Ruth Kim</b> has her denture try-in tomorrow 9:30 and the lab still hasn't sent it. Ring them first thing.</li>
-        <li><b>Liam O'Connor</b> said he'd pay the $410 today. If nothing by lunch, call him.</li>
-        <li><b>George Patel</b> is now on apixaban. Dr Shin needs to see that before his extraction.</li>
+        <li>${who("ruth", "Ruth Kim")} has her denture try-in tomorrow 9:30 and the lab still hasn't sent it. Ring them first thing.</li>
+        <li>${who("liam", "Liam O'Connor")} said he'd pay the $410 today. If nothing by lunch, call him.</li>
+        <li>${who("george", "George Patel")} is now on apixaban. Dr Shin needs to see that before his extraction.</li>
+        <li>${who("a2", "Composite A2")} is down to 2. Please order today, we'll run out early next week.</li>
       </ul></div>`;
   }
 
   function boardView(rows) {
     const cols = STAGES.map((st) => {
-      const cards = rows.filter((r) => r.status === st[0]);
+      const cards = rows.filter((r) => r.status === st[0]).sort((a, b) => (S.flags[b.id] ? 1 : 0) - (S.flags[a.id] ? 1 : 0));
       const sum = cards.reduce((a, r) => a + (st[0] === "paid" || st[0] === "quote" ? r.total : Math.max(0, r.total - r.paid)), 0);
       const last = st[0] === "paid";
       return `<section class="kcol" data-stage="${st[0]}"><header><span class="pill ${st[2]}">${st[1]}</span><span class="muted small">${cards.length}</span></header><div class="ktot"><b>${money(sum)}</b> <span class="muted">${st[0] === "paid" ? "paid" : st[0] === "quote" ? "quoted" : "owing"}</span></div>
@@ -917,6 +935,7 @@
 
   // ---------- Events ----------
   document.addEventListener("click", (e) => {
+    if ($("#pop") && !e.target.closest("#pop") && !e.target.closest("[data-act=contact]")) closePop();
     const el = e.target.closest("[data-act]"); if (!el) return;
     const a = el.dataset.act;
     switch (a) {
@@ -944,6 +963,8 @@
       // manager
       case "task": S.done[el.dataset.id] = el.checked; renderManager("week"); break;
       case "card": rowModal(+el.dataset.id); break;
+      case "contact": { const open = $("#pop") && $("#pop").dataset.for === el.dataset.c; if (open) closePop(); else contactPop(el); break; }
+      case "pop-done": closePop(); toast(el.dataset.msg); break;
       case "flag": { const id = +el.dataset.id; S.flags[id] = !S.flags[id]; renderManager("board"); break; }
       case "opt": S.opt = el.value; renderManager("quote"); break;
       case "pay": S.pay = el.value; renderManager("quote"); break;
@@ -1008,7 +1029,7 @@
     if (el.classList.contains("editable")) S.noteEdited = true;
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
+    if (e.key === "Escape") { closeModal(); closePop(); }
     if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-act=row]")) { e.preventDefault(); rowModal(+e.target.dataset.id); }
     if ((e.key === "Enter" || e.key === " ") && e.target.matches(".kcard")) { e.preventDefault(); rowModal(+e.target.dataset.id); }
   });

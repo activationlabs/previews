@@ -452,3 +452,13 @@ footer .spacer { flex: 1; }
 .flag-btn { border-color: transparent; background: transparent; opacity: 0; }
 .kcard:hover .flag-btn, .kcard:focus-within .flag-btn, .flag-btn.on { opacity: 1; }
 @media (hover: none) { .flag-btn { opacity: 1; } }
+.who { all: unset; font-weight: 700; cursor: pointer; border-bottom: 1px dashed var(--accent); color: inherit; }
+.who:hover, .who[aria-expanded="true"] { color: var(--accent-dark); }
+.who:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.pop { position: absolute; z-index: 60; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); padding: 12px 14px; display: grid; gap: 10px; font-size: 14px; }
+.cp-block { display: grid; gap: 4px; }
+.cp-block + .cp-block { border-top: 1px solid var(--line); padding-top: 10px; }
+.cp-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.cp-row a { color: var(--accent-dark); font-weight: 600; overflow-wrap: anywhere; }
+.cp-block p { margin: 2px 0 0; }
+.cp-foot { display: flex; justify-content: flex-end; }
