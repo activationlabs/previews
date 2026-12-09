@@ -47,7 +47,7 @@
     consent: null, consentAt: "", scribe: "consent", line: 0, word: 0, playing: false, speed: 1,
     noteTab: "note", tooth: 16, ko: false, syncStep: -1, pmsTab: "notes",
     quoteSent: false, opt: "A", pay: "full", signed: false, signedAt: "", sigMode: "draw", sigInk: false,
-    filter: "all", q: "", done: {}, chaseSel: 1, payments: {}, noteEdited: false
+    filter: "all", q: "", done: {}, chaseSel: 1, payments: {}, noteEdited: false, stage: {}, hoOpen: false
   });
   let S = fresh();
   let timer = null;
@@ -87,7 +87,7 @@
     const [page, sub] = h.split("/");
     document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on", a.dataset.page === (page || "home")));
     if (page === "scribe") renderScribe();
-    else if (page === "manager") renderManager(sub || "today");
+    else if (page === "manager") renderManager(sub || "board");
     else if (page === "ideas") renderIdeas();
     else renderHome();
     window.scrollTo(0, 0);
@@ -516,6 +516,7 @@
       const extra = S.payments[r.id] || 0;
       const row = Object.assign({}, r, { paid: r.paid + extra });
       if (r.id === 1 && S.signed) { row.status = "signed"; row.next = S.pay === "full" ? "Signed today. Book crown prep" : S.pay === "deposit" ? "Signed today. Deposit requested" : "Signed today. 6 fortnightly payments set up"; }
+      if (S.stage[r.id]) { row.status = S.stage[r.id]; if (S.stage[r.id] !== r.status) row.next = "Moved by Grace today"; }
       if (row.paid >= row.total) { row.status = "paid"; row.next = "Paid in full"; }
       return row;
     });
@@ -528,16 +529,18 @@
     const owing = rows.filter((r) => r.status === "overdue").length;
     const awaiting = rows.filter((r) => r.status === "quote").length;
     const open = D.tasks.filter((t) => !S.done[t.id]).length;
-    const nav = [["today", "Today", open], ["quote", "Quote", ""], ["sign", "Patient signs", ""], ["chase", "Chase-ups", awaiting], ["money", "Patients and money", owing]];
+    const nav = [["board", "Pipeline", ""], ["week", "This week", open], ["quote", "Quote", ""], ["sign", "Patient signs", ""], ["chase", "Chase-ups", awaiting], ["money", "Patients and money", owing]];
     let body = "";
     if (sub === "quote") body = quoteView();
     else if (sub === "sign") body = signView();
     else if (sub === "chase") body = chaseView(rows);
     else if (sub === "money") body = moneyView(rows);
-    else { sub = "today"; body = todayView(rows); }
+    else if (sub === "week" || sub === "today") { sub = "week"; body = weekView(rows); }
+    else { sub = "board"; body = boardView(rows); }
     app.innerHTML = `<div class="page-head"><div><h1>Practice manager</h1><p class="muted">Grace's workspace. Everything Dr Shin plans turns into quotes, signatures and payments here.</p></div></div>
       <nav class="sub-nav">${nav.map((n) => `<a href="#/manager/${n[0]}" class="${sub === n[0] ? "on" : ""}">${n[1]}${n[2] ? ` <span class="count">${n[2]}</span>` : ""}</a>`).join("")}</nav>${body}`;
     if (sub === "sign") initSigPad();
+    S.sub = sub;
   }
 
   function stats(rows) {
@@ -552,18 +555,55 @@
       <div class="card stat"><div class="label">Collected in December</div><div class="value">${money(4180 + extra)}</div><div class="sub">Payment plans on track: 2 of 2</div></div></div>`;
   }
 
-  function todayView(rows) {
-    const tasks = D.tasks.map((t) => {
+  const NEXT = { quote: "signed", signed: "deposit", deposit: "plan", plan: "paid", overdue: "paid" };
+  const STAGES = [["quote", "Quote sent", "blue"], ["signed", "Signed", "green"], ["deposit", "Deposit and lab", "amber"], ["plan", "Paying off", "violet"], ["overdue", "Overdue", "red"], ["paid", "Paid", "green"]];
+
+  function handoverCard() {
+    return `<details class="card handover" data-act="ho" ${S.hoOpen ? "open" : ""}>
+      <summary><span class="ho-ic">${ic("handover")}</span><span class="spacer"><b>Handover from yesterday</b><span class="muted small"> · Wed 9 Dec, written at 5:30pm from the day's notes, book and messages</span></span><span class="pill grey hide-phone">2 calls · 2 waiting · 2 changes</span></summary>
+      <div class="ho-body">
+        <div><h4>Call first thing</h4><ul><li>Liam O'Connor: $410 overdue, said on Tuesday he would pay Thursday</li><li>Lab: Ruth Kim's denture, try-in is Fri 11 Dec at 9:30, not dispatched yet</li></ul></div>
+        <div><h4>Waiting on</h4><ul><li>Hannah Lee: whitening quote opened 3 times, not signed</li><li>Oral surgeon: reply about George Patel's referral</li></ul></div>
+        <div><h4>Changed yesterday</h4><ul><li>Tom Barker moved his aligner check to 9:00 today</li><li>George Patel's medical history updated: now on apixaban</li></ul></div>
+        <div><h4>Left for today</h4><ul><li>Composite shade A2 running low (2 left), order placed</li><li>Sue is off Friday, Grace covers the front desk</li></ul></div>
+      </div></details>`;
+  }
+
+  function boardView(rows) {
+    const cols = STAGES.map((st) => {
+      const cards = rows.filter((r) => r.status === st[0]);
+      const sum = cards.reduce((a, r) => a + (st[0] === "paid" || st[0] === "quote" ? r.total : Math.max(0, r.total - r.paid)), 0);
+      const last = st[0] === "paid";
+      return `<section class="kcol" data-stage="${st[0]}"><header><span class="pill ${st[2]}">${st[1]}</span><span class="muted small">${cards.length}</span></header><div class="ktot"><b>${money(sum)}</b> <span class="muted">${st[0] === "paid" ? "paid" : st[0] === "quote" ? "quoted" : "owing"}</span></div>
+        <div class="kcards">${cards.map((r) => `<article class="kcard" draggable="true" data-act="card" data-id="${r.id}" tabindex="0" aria-label="${esc(r.name)}, ${esc(r.plan)}">
+          <div class="kt"><b>${r.name}</b>${last ? "" : `<button class="icon-btn sm" data-act="stage-next" data-id="${r.id}" title="${NEXT[st[0]] === "paid" ? "Record payment" : "Move to " + STAGES.find((x) => x[0] === NEXT[st[0]])[1]}" aria-label="${NEXT[st[0]] === "paid" ? "Record payment for " + esc(r.name) : "Move " + esc(r.name) + " to " + STAGES.find((x) => x[0] === NEXT[st[0]])[1]}">${ic("arrow")}</button>`}</div>
+          <div class="muted small">${r.plan}</div>
+          <div class="kmeta"><span>${st[0] === "paid" ? money(r.total) : `${money(Math.max(0, r.total - r.paid))} <span class="muted">of ${money(r.total)}</span>`}</span>${r.due ? `<span class="pill ${st[0] === "overdue" ? "red" : "grey"}">${st[0] === "overdue" ? "Since " : "Due "}${r.due}</span>` : ""}</div>
+          <div class="knext">${r.next}</div></article>`).join("") || `<p class="muted small kempty">Nobody here</p>`}</div></section>`;
+    }).join("");
+    return `<div class="grid" style="gap:16px">${handoverCard()}${stats(rows)}
+      <div class="card"><div class="card-head"><h3>Treatment pipeline</h3><span class="muted small">${rows.length} patients</span><span class="spacer"></span><span class="muted small hide-phone">Drag a card, or use the arrow, to move it. Paid moves on its own when the money is in.</span></div>
+      <div class="kanban">${cols}</div></div></div>`;
+  }
+
+  function weekView(rows) {
+    const task = (t) => {
       const done = !!S.done[t.id];
       let act = "";
       if (t.go) act = `<a class="btn" href="${t.go}">${t.act}</a>`;
       else if (t.idea) act = `<button class="btn" data-act="idea" data-id="${t.idea}">${t.act}</button>`;
-      else act = `<button class="btn" data-act="nb" data-nb="${esc(t.nb)}">${t.act}</button>`;
-      return `<div class="task ${done ? "done" : ""}" data-nb-host><input type="checkbox" ${done ? "checked" : ""} data-act="task" data-id="${t.id}" aria-label="Done: ${esc(t.title)}"><div><div class="ttl">${t.title}</div><div class="why">${t.why}</div></div><div class="act">${act}</div></div>`;
-    }).join("");
-    const left = D.tasks.filter((t) => !S.done[t.id]).length;
-    return `<div class="grid" style="gap:16px">${stats(rows)}
-      <div class="card"><div class="card-head"><h3>Today, Thu 10 Dec</h3><span class="muted small">${left} left</span><span class="spacer"></span><span class="muted small hide-phone">Written for you each morning from the book, the plans and the money owed</span></div>${tasks}</div></div>`;
+      else if (t.nb) act = `<button class="btn" data-act="nb" data-nb="${esc(t.nb)}">${t.act}</button>`;
+      return `<div class="task ${done ? "done" : ""}" data-nb-host><input type="checkbox" ${done ? "checked" : ""} data-act="task" data-id="${t.id}" aria-label="Done: ${esc(t.title)}"><div><div class="ttl">${t.title}${t.from ? ` <span class="pill amber">From ${t.from}</span>` : ""}</div><div class="why">${t.why}</div></div><div class="act">${act}</div></div>`;
+    };
+    const days = [["Thu 10 Dec", "Today", D.tasks], ["Fri 11 Dec", "Tomorrow", D.weekTasks.fri], ["Mon 14 Dec", "Next week", D.weekTasks.mon], ["Later", "", D.weekTasks.later]];
+    const all = [...D.tasks, ...D.weekTasks.fri, ...D.weekTasks.mon, ...D.weekTasks.later];
+    const left = all.filter((t) => !S.done[t.id]).length;
+    const doneEarlier = D.weekTasks.doneEarlier;
+    return `<div class="grid" style="gap:16px">${handoverCard()}${stats(rows)}
+      <div class="card"><div class="card-head"><h3>This week</h3><span class="muted small">${left} open</span><span class="spacer"></span><span class="muted small hide-phone">Anything not done today moves to tomorrow on its own</span></div>
+        ${days.map((d) => d[2].length ? `<div class="day-head"><b>${d[0]}</b>${d[1] ? `<span class="muted small">${d[1]}</span>` : ""}<span class="muted small">${d[2].filter((t) => !S.done[t.id]).length} open</span></div>${d[2].map(task).join("")}` : "").join("")}
+        <details class="done-earlier"><summary class="muted small">Done Mon to Wed: ${doneEarlier.length}</summary>${doneEarlier.map((t) => `<div class="task done"><input type="checkbox" checked disabled aria-label="Done"><div><div class="ttl">${t[1]}</div><div class="why">${t[0]}</div></div></div>`).join("")}</details>
+      </div></div>`;
   }
 
   function quoteCalc() {
@@ -904,7 +944,9 @@
       case "pmstab": S.pmsTab = el.dataset.tab; renderScribe(); break;
       case "scribe-reset": stopTimer(); Object.assign(S, { consent: null, scribe: "consent", line: 0, word: 0, playing: false, noteTab: "note", syncStep: -1, pmsTab: "notes", noteEdited: false }); renderScribe(); break;
       // manager
-      case "task": S.done[el.dataset.id] = el.checked; renderManager("today"); break;
+      case "task": S.done[el.dataset.id] = el.checked; renderManager("week"); break;
+      case "card": rowModal(+el.dataset.id); break;
+      case "stage-next": { e.stopPropagation(); const r = boardRows().find((x) => x.id === +el.dataset.id); const nx = STAGES.find((st) => st[0] === NEXT[r.status]); if (nx[0] === "paid") { payModal(r.id); break; } S.stage[r.id] = nx[0]; toast(`${r.name} moved to ${nx[1]}`); renderManager("board"); break; }
       case "opt": S.opt = el.value; renderManager("quote"); break;
       case "pay": S.pay = el.value; renderManager("quote"); break;
       case "send-quote": S.quoteSent = true; toast("Quote sent to Margaret by email and SMS (demo)"); renderManager("quote"); break;
@@ -924,7 +966,7 @@
         const who = +$("#payWho").value, amt = Math.round(+$("#payAmt").value);
         if (!amt || amt <= 0) { $("#payAmt").focus(); return; }
         const r = boardRows().find((x) => x.id === who); const capped = Math.min(amt, r.total - r.paid);
-        S.payments[who] = (S.payments[who] || 0) + capped; closeModal(); toast(`${money(capped)} recorded for ${r.name}, receipt emailed (demo)`); renderManager("money"); break;
+        S.payments[who] = (S.payments[who] || 0) + capped; closeModal(); toast(`${money(capped)} recorded for ${r.name}, receipt emailed (demo)`); renderManager(S.sub || "money"); break;
       }
       case "import": importModal(); break;
       case "do-import": closeModal(); toast("12 patients imported, all matched to their files (demo)"); break;
@@ -936,6 +978,18 @@
       case "warmer": S.warm = !S.warm; ideaModal("reviews"); break;
     }
   });
+  document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("details.handover")) S.hoOpen = e.target.open; }, true);
+  let dragId = null;
+  document.addEventListener("dragstart", (e) => { const c = e.target.closest && e.target.closest(".kcard"); if (!c) return; dragId = +c.dataset.id; c.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(dragId)); });
+  document.addEventListener("dragend", () => { dragId = null; document.querySelectorAll(".kcard.dragging, .kcol.over").forEach((x) => x.classList.remove("dragging", "over")); });
+  document.addEventListener("dragover", (e) => { const col = e.target.closest && e.target.closest(".kcol"); if (!col || dragId == null) return; e.preventDefault(); document.querySelectorAll(".kcol.over").forEach((x) => x !== col && x.classList.remove("over")); col.classList.add("over"); });
+  document.addEventListener("drop", (e) => {
+    const col = e.target.closest && e.target.closest(".kcol"); if (!col || dragId == null) return; e.preventDefault();
+    const st = col.dataset.stage, r = boardRows().find((x) => x.id === dragId), id = dragId; dragId = null;
+    if (!r || r.status === st) { renderManager("board"); return; }
+    if (st === "paid") { renderManager("board"); payModal(id); return; }
+    S.stage[id] = st; toast(`${r.name} moved to ${STAGES.find((x) => x[0] === st)[1]}`); renderManager("board");
+  });
   document.addEventListener("input", (e) => {
     const el = e.target;
     if (el.dataset.act === "search") { S.q = el.value; const pos = el.selectionStart; renderManager("money"); const s = $("#search"); s.focus(); s.setSelectionRange(pos, pos); }
@@ -945,6 +999,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeModal();
     if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-act=row]")) { e.preventDefault(); rowModal(+e.target.dataset.id); }
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches(".kcard")) { e.preventDefault(); rowModal(+e.target.dataset.id); }
   });
   window.addEventListener("hashchange", route);
   route();

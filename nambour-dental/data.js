@@ -82,12 +82,31 @@ window.DEMO = {
 
   tasks: [
     { id: "t1", title: "Go through the crown quote with Margaret Ellis", why: "From Dr Shin's consult at 10:00. Quote is ready.", act: "Open quote", go: "#/manager/quote" },
-    { id: "t2", title: "Call Liam O'Connor about $410 overdue", why: "Two emails unanswered. Best time to call: after 4pm (from past calls).", act: "Call notes", nb: "Call notes: demo, not built yet. In the real version this logs the call and sets the next step." },
+    { id: "t2", from: "Wed", title: "Call Liam O'Connor about $410 overdue", why: "Two emails unanswered. Best time to call: after 4pm (from past calls).", act: "Call notes", nb: "Call notes: demo, not built yet. In the real version this logs the call and sets the next step." },
     { id: "t3", title: "Confirm Ruth Kim's denture lab case", why: "Lab said 20 Dec. No dispatch notice yet.", act: "Draft email", nb: "Lab email draft: demo, not built yet. It will write to the lab with the case number." },
     { id: "t4", title: "Approve 3 chase-up emails", why: "Hannah Lee, Noah Whitfield, Priya Nair. Drafted overnight.", act: "Review", go: "#/manager/chase" },
     { id: "t5", title: "Fill 2 gaps in tomorrow's book", why: "11:30 and 3:15 cancelled. 4 patients on the short-notice list.", act: "Fill gaps", idea: "gaps" },
     { id: "t6", title: "Send Margaret's referral letter to the oral surgeon", why: "Letter drafted by the scribe, waiting for Dr Shin's OK.", act: "Open letter", go: "#/scribe" }
   ],
+
+  weekTasks: {
+    fri: [
+      { id: "w1", title: "Ruth Kim's denture try-in at 9:30", why: "Only if the lab dispatches today. Otherwise move her to next week.", act: "Lab cases", idea: "lab" },
+      { id: "w2", title: "Tom Barker's instalment 4 of 8", why: "$400 by direct debit, due 17 Dec. Reminder goes out Friday on its own.", act: "Open", nb: "Payment plan detail: demo, not built yet." },
+      { id: "w3", title: "Morning huddle sheet for Friday", why: "Ready at 7:30 for Dr Shin, Sue and Grace.", act: "Preview", idea: "huddle" }
+    ],
+    mon: [
+      { id: "w4", title: "Noah Whitfield's veneer quote expires in 5 days", why: "Draft ready: offer a 10 minute call with Dr Shin.", act: "Review", go: "#/manager/chase" },
+      { id: "w5", title: "Health fund pre-approval for Priya Nair's crown", why: "Letter drafted from the note. Needs Dr Shin's OK.", act: "Open", idea: "preauth" }
+    ],
+    later: [
+      { id: "w6", title: "George Patel: payment plan offer", why: "$1,050 overdue 34 days. Offer 4 fortnightly payments on Tue 15 Dec.", act: "Open", nb: "Payment plan offer: demo, not built yet." }
+    ],
+    doneEarlier: [
+      ["Mon", "Sent 6 recall SMS for January"], ["Mon", "Booked Dylan Fraser's crown fit"], ["Tue", "Recorded Emily Tran's deposit, $325"],
+      ["Tue", "Approved 2 chase-up emails"], ["Wed", "Sent Jack Moreno's receipt, paid in full"], ["Wed", "Imported November payments from the bank"]
+    ]
+  },
 
   chase: [
     { when: "Thu 10 Dec, 11:05", what: "Quote emailed with e-sign link", who: "Sent automatically after the consult", state: "done" },
