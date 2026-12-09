@@ -205,7 +205,7 @@
             <dt>Patient</dt><dd>${D.patient.name} (${D.patient.fileNo})</dd>
             <dt>Consent</dt><dd>Verbal, for AI note-taking</dd>
             <dt>Asked by</dt><dd>${D.clinic.dentist}</dd>
-            <dt>Time</dt><dd>${S.consentAt}, Wed 2 Dec 2026</dd>
+            <dt>Time</dt><dd>${S.consentAt}, Thu 10 Dec 2026</dd>
             <dt>Audio</dt><dd>Not kept. Transcribed live, then discarded</dd>
             <dt>Transcript</dt><dd>Deleted 7 days after the note is approved</dd>
             <dt>Data stays in</dt><dd>Australia</dd>
@@ -432,7 +432,7 @@
   const SYNC = [
     ["Connect to Dental4Windows", "Nambour Dental practice server"],
     ["Find the patient", "Margaret Ellis, file 10482, DOB matches"],
-    ["Write the clinical note", "Progress notes, 2 Dec 2026, Dr Shin"],
+    ["Write the clinical note", "Progress notes, 10 Dec 2026, Dr Shin"],
     ["Add today's items", "011, 022 x2, 114, 121, 531 on 46"],
     ["Add the treatment plan", "16: 613 and 631, status: quoted"],
     ["Update the tooth chart", "16, 46, 38"],
@@ -456,7 +456,7 @@
           <li><span class="when">10:06</span><span>Note reviewed and approved by Dr Shin${S.noteEdited ? " (edited)" : ""}</span></li>
           <li><span class="when">10:06</span><span>Written to Dental4Windows: progress note, 6 items, 2 plan items, chart (3 teeth), recall, 1 letter</span></li>
           <li><span class="when">10:06</span><span>Read back from Dental4Windows and matched</span></li>
-          <li><span class="when">9 Dec</span><span>Transcript scheduled for deletion</span></li>
+          <li><span class="when">17 Dec</span><span>Transcript scheduled for deletion</span></li>
         </ul></div></details>` : ""}
       </div>
       ${synced ? pmsMock() : ""}
@@ -490,8 +490,8 @@
     let body = "";
     const nf = '<span class="new-flag">NEW</span>';
     if (S.pmsTab === "notes") body = `<table><tr><th style="width:90px">Date</th><th style="width:90px">Provider</th><th>Note</th></tr>
-      <tr class="new"><td>02/12/2026${nf}</td><td>H. Shin</td><td>S: Sharp pain UR on biting 3/52, worse on release, cold sens. Recurrent pericoronitis LL8 x2 this yr. MHx: HTN, amlodipine. NKDA.<br>O: 16 lg MOD amalgam, crack ML cusp, bite test +ve on release, cold N, TTP -ve. 46 occ caries (BW: shallow dentine). 38 part erupted, operculum inflamed. Calculus LL ant.<br>A: 16 cracked tooth, vital. 46 caries. 38 pericoronitis.<br>P: S&amp;C, F, 46 O comp. 16 crown 613/631 quoted. Refer OMFS 38. Recall 6/12.<br>Consent: verbal for AI notes, ${S.consentAt}.</td></tr>
-      <tr><td>04/06/2026</td><td>H. Shin</td><td>Periodic exam, S&amp;C, F. No caries detected. Recall 6/12.</td></tr></table>`;
+      <tr class="new"><td>10/12/2026${nf}</td><td>H. Shin</td><td>S: Sharp pain UR on biting 3/52, worse on release, cold sens. Recurrent pericoronitis LL8 x2 this yr. MHx: HTN, amlodipine. NKDA.<br>O: 16 lg MOD amalgam, crack ML cusp, bite test +ve on release, cold N, TTP -ve. 46 occ caries (BW: shallow dentine). 38 part erupted, operculum inflamed. Calculus LL ant.<br>A: 16 cracked tooth, vital. 46 caries. 38 pericoronitis.<br>P: S&amp;C, F, 46 O comp. 16 crown 613/631 quoted. Refer OMFS 38. Recall 6/12.<br>Consent: verbal for AI notes, ${S.consentAt}.</td></tr>
+      <tr><td>12/06/2026</td><td>H. Shin</td><td>Periodic exam, S&amp;C, F. No caries detected. Recall 6/12.</td></tr></table>`;
     if (S.pmsTab === "items") body = `<table><tr><th>Item</th><th>Tooth</th><th>Description</th><th>Status</th><th>Fee</th></tr>
       ${D.itemsToday.map((i) => `<tr class="new"><td>${i.code}</td><td>${i.tooth || ""}</td><td>${i.desc}${i.qty > 1 ? " x" + i.qty : ""}</td><td>Completed</td><td>${money(i.fee * i.qty)}</td></tr>`).join("")}
       ${D.plan.A.items.map((i) => `<tr class="new"><td>${i.code}</td><td>${i.tooth}</td><td>${i.desc}</td><td>Planned</td><td>${money(i.fee)}</td></tr>`).join("")}</table>`;
@@ -503,7 +503,7 @@
     if (S.pmsTab === "recall") body = `<table><tr><th>Recall type</th><th>Interval</th><th>Due</th><th>Reminder</th></tr>
       <tr class="new"><td>Exam, scale and clean</td><td>6 months</td><td>02/06/2027</td><td>SMS, 2 weeks before</td></tr></table>`;
     if (S.pmsTab === "letters") body = `<table><tr><th>Date</th><th>To</th><th>Subject</th></tr>
-      <tr class="new"><td>02/12/2026${nf}</td><td>Dr A. Reid, OMFS</td><td>Referral: removal of 38, recurrent pericoronitis</td></tr></table>`;
+      <tr class="new"><td>10/12/2026${nf}</td><td>Dr A. Reid, OMFS</td><td>Referral: removal of 38, recurrent pericoronitis</td></tr></table>`;
     return `<div class="card pad"><p class="muted small" style="margin-bottom:10px">What the patient's file looks like afterwards (mock of the Dental4Windows record)</p>
       <div class="pms"><div class="pms-bar"><span class="dots"><i></i><i></i><i></i></span>Dental4Windows: Ellis, Margaret (10482)</div>
       <div class="pms-tabs">${tabs.map((t) => `<button class="${S.pmsTab === t[0] ? "on" : ""}" data-act="pmstab" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div>
@@ -563,7 +563,7 @@
     }).join("");
     const left = D.tasks.filter((t) => !S.done[t.id]).length;
     return `<div class="grid" style="gap:16px">${stats(rows)}
-      <div class="card"><div class="card-head"><h3>Today, Wed 2 Dec</h3><span class="muted small">${left} left</span><span class="spacer"></span><span class="muted small hide-phone">Written for you each morning from the book, the plans and the money owed</span></div>${tasks}</div></div>`;
+      <div class="card"><div class="card-head"><h3>Today, Thu 10 Dec</h3><span class="muted small">${left} left</span><span class="spacer"></span><span class="muted small hide-phone">Written for you each morning from the book, the plans and the money owed</span></div>${tasks}</div></div>`;
   }
 
   function quoteCalc() {
@@ -629,7 +629,7 @@
          <div class="terms" tabindex="0" aria-label="Terms">
            <p><b>Treatment and consent.</b> Dr Shin has explained that tooth 16 has a cracked cusp and recommends a crown to stop it splitting. The alternative is a gold crown. Without treatment the tooth may break and need to be removed.</p>
            <p style="margin-top:8px">The crown takes two visits. The tooth is numbed. Some sensitivity for a few days is normal. Rarely the nerve may need root canal treatment later.</p>
-           <p style="margin-top:8px"><b>Fees.</b> Fees are held until 30 Dec 2026. The fund estimate is a guide; you pay any difference. Cancellations with less than 24 hours' notice may incur a fee.</p>
+           <p style="margin-top:8px"><b>Fees.</b> Fees are held until 7 Jan 2027. The fund estimate is a guide; you pay any difference. Cancellations with less than 24 hours' notice may incur a fee.</p>
          </div>
          <label class="check"><input type="checkbox" id="agree" data-act="agree"> I understand the treatment, the risks and the costs, and I agree.</label>
          <div>
@@ -643,7 +643,7 @@
         <div class="card-body">${S.signed ? `<dl class="record">
           <dt>Document</dt><dd>Crown quote and consent, tooth 16</dd>
           <dt>Signed by</dt><dd>${D.patient.name}</dd>
-          <dt>When</dt><dd>${S.signedAt}, Wed 2 Dec 2026</dd>
+          <dt>When</dt><dd>${S.signedAt}, Thu 10 Dec 2026</dd>
           <dt>How</dt><dd>${S.sigMode === "draw" ? "Drawn signature" : "Typed name"} on her phone, link sent by SMS</dd>
           <dt>Option</dt><dd>${o.label}</dd>
           <dt>Payment</dt><dd>${pay[1]}</dd>
@@ -679,21 +679,21 @@
     const sel = waiting.find((r) => r.id === S.chaseSel) || waiting[0];
     const list = waiting.map((r) => `<button class="slot" style="grid-template-columns:1fr auto;width:100%;text-align:left;cursor:pointer;${sel && sel.id === r.id ? "border-color:var(--accent);background:var(--accent-soft)" : "background:#fff"}" data-act="chasesel" data-id="${r.id}"><span><b>${r.name}</b><br><span class="muted small">${r.plan} · ${money(r.total)}</span></span><span class="muted small">${r.id === 1 ? "Day 0" : r.id === 7 ? "Day 9" : "Day 25"}</span></button>`).join("");
     const steps = sel && sel.id === 1 ? D.chase : sel && sel.id === 7 ? [
-      { when: "Mon 23 Nov", what: "Quote emailed with e-sign link", who: "Automatic", state: "done" },
-      { when: "Mon 23 Nov to Tue 1 Dec", what: "Opened 3 times", who: "Email tracking", state: "done" },
-      { when: "Thu 26 Nov", what: "Friendly reminder email", who: "Automatic", state: "done" },
-      { when: "Tue 1 Dec", what: "SMS: \"Any questions about your whitening quote?\"", who: "Automatic", state: "done" },
-      { when: "Thu 3 Dec", what: "Draft ready: offer a 10 minute call", who: "Waiting for Grace's OK", state: "next" }
+      { when: "Tue 1 Dec", what: "Quote emailed with e-sign link", who: "Automatic", state: "done" },
+      { when: "Tue 1 Dec to Wed 9 Dec", what: "Opened 3 times", who: "Email tracking", state: "done" },
+      { when: "Fri 4 Dec", what: "Friendly reminder email", who: "Automatic", state: "done" },
+      { when: "Wed 9 Dec", what: "SMS: \"Any questions about your whitening quote?\"", who: "Automatic", state: "done" },
+      { when: "Fri 11 Dec", what: "Draft ready: offer a 10 minute call", who: "Waiting for Grace's OK", state: "next" }
     ] : [
-      { when: "Sat 7 Nov", what: "Quote emailed with e-sign link", who: "Automatic", state: "done" },
-      { when: "Wed 11 Nov", what: "Reminder email", who: "Automatic", state: "done" },
-      { when: "Mon 16 Nov", what: "SMS reminder", who: "Automatic", state: "done" },
-      { when: "Mon 7 Dec", what: "Draft ready: quote expires in 5 days", who: "Waiting for Grace's OK", state: "next" }
+      { when: "Sun 15 Nov", what: "Quote emailed with e-sign link", who: "Automatic", state: "done" },
+      { when: "Thu 19 Nov", what: "Reminder email", who: "Automatic", state: "done" },
+      { when: "Tue 24 Nov", what: "SMS reminder", who: "Automatic", state: "done" },
+      { when: "Tue 15 Dec", what: "Draft ready: quote expires in 5 days", who: "Waiting for Grace's OK", state: "next" }
     ];
     const firstName = sel ? sel.name.split(" ")[0] : "";
-    const preview = sel ? (sel.id === 1 ? `<p>Hi ${firstName},</p><p>Just a friendly reminder about your crown quote from Dr Shin. You can read it and sign on your phone in a minute.</p><p><button class="fake-link" data-act="email-link">View and sign your quote</button></p><p>If you have questions about the cost or your health fund, reply here or call us. Your fees are held until 30 December.</p><p>Grace, Nambour Dental</p>`
+    const preview = sel ? (sel.id === 1 ? `<p>Hi ${firstName},</p><p>Just a friendly reminder about your crown quote from Dr Shin. You can read it and sign on your phone in a minute.</p><p><button class="fake-link" data-act="email-link">View and sign your quote</button></p><p>If you have questions about the cost or your health fund, reply here or call us. Your fees are held until 7 January.</p><p>Grace, Nambour Dental</p>`
       : sel.id === 7 ? `<p>Hi ${firstName},</p><p>I noticed you've had a look at your whitening quote. Happy to talk it through: would a quick 10 minute call this week help? Just reply with a time that suits.</p><p>Grace, Nambour Dental</p>`
-      : `<p>Hi ${firstName},</p><p>Your veneer quote from Dr Shin is held until 12 December. After that the fees may change. If you'd like to go ahead, you can sign here:</p><p><button class="fake-link" data-act="email-link">View and sign your quote</button></p><p>Grace, Nambour Dental</p>`) : "";
+      : `<p>Hi ${firstName},</p><p>Your veneer quote from Dr Shin is held until 20 December. After that the fees may change. If you'd like to go ahead, you can sign here:</p><p><button class="fake-link" data-act="email-link">View and sign your quote</button></p><p>Grace, Nambour Dental</p>`) : "";
     const isNext = steps.find((s) => s.state === "next");
     return `<div class="grid side">
       <div class="grid" style="gap:16px">
@@ -815,14 +815,14 @@
         ["11:30", gapState.filled ? "Hannah Lee · booked from short-notice list" : "Cancelled: Liam O'Connor", gapState.filled ? "filled" : "gap"],
         ["1:30", "Jack Moreno · implant review", ""], ["3:15", gapState.filled ? "Emily Tran · booked from short-notice list" : "Cancelled: Dylan Fraser", gapState.filled ? "filled" : "gap"], ["4:00", "George Patel · extraction review", ""]];
       const risk = [["George Patel", 72, "Missed 2 of last 5, booked 6 weeks ago, balance owing"], ["Sofia Rossi", 41, "First visit in 2 years"], ["Tom Barker", 8, "Always on time"]];
-      body = `<h3>Tomorrow, Thu 3 Dec</h3><div class="grid" style="gap:6px">${slots.map((s) => `<div class="slot ${s[2]}"><b>${s[0]}</b><span>${s[1]}</span><span>${s[2] === "gap" ? '<span class="pill amber">Gap</span>' : s[2] === "filled" ? '<span class="pill green">Filled</span>' : ""}</span></div>`).join("")}</div>
+      body = `<h3>Tomorrow, Fri 11 Dec</h3><div class="grid" style="gap:6px">${slots.map((s) => `<div class="slot ${s[2]}"><b>${s[0]}</b><span>${s[1]}</span><span>${s[2] === "gap" ? '<span class="pill amber">Gap</span>' : s[2] === "filled" ? '<span class="pill green">Filled</span>' : ""}</span></div>`).join("")}</div>
         ${gapState.offered && !gapState.filled ? `<div class="warn-banner"><span class="spin dark"></span> Offered to 4 patients on the short-notice list by SMS. Waiting for replies...</div>` : ""}
         ${gapState.filled ? `<div class="ok-banner">${ic("check")} Both gaps filled in 3 minutes. Dental4Windows appointment book updated.</div>` : ""}
         <h3 style="margin-top:6px">No-show risk</h3>
         <div class="grid" style="gap:6px">${risk.map((r) => `<div class="slot risk-row"><span><b>${r[0]}</b><br><span class="muted small">${r[2]}</span></span><span class="risk hide-phone"><div style="width:${r[1]}%;background:${r[1] > 60 ? "var(--red)" : r[1] > 30 ? "var(--amber)" : "var(--green)"}"></div></span>${r[1] > 30 ? `<button class="btn" data-act="remind-risk" data-n="${esc(r[0])}" ${gapState.reminded[r[0]] ? "disabled" : ""}>${gapState.reminded[r[0]] ? "Reminded" : "Extra reminder"}</button>` : '<span class="muted small" style="width:110px;text-align:right">Low</span>'}</div>`).join("")}</div>`;
       foot = gapState.filled ? foot : `<button class="btn" data-act="close">Close</button><button class="btn primary" data-act="offer" ${gapState.offered ? "disabled" : ""}>${ic("send")} Offer the 2 gaps</button>`;
     } else if (id === "huddle") {
-      body = `<div class="email"><div class="email-head"><span><b>Morning huddle, Thu 3 Dec</b></span><span class="muted">Ready at 7:30 for Dr Shin, Sue and Grace</span></div><div class="email-body">
+      body = `<div class="email"><div class="email-head"><span><b>Morning huddle, Fri 11 Dec</b></span><span class="muted">Ready at 7:30 for Dr Shin, Sue and Grace</span></div><div class="email-body">
         <p><b>14 patients, 2 gaps</b> (11:30 and 3:15, offered to the short-notice list).</p>
         <p><b>Medical alerts:</b> George Patel on blood thinners (extraction review, check INR note). Ruth Kim: latex allergy.</p>
         <p><b>Money to collect at the desk:</b> George Patel $1,050 overdue, Ruth Kim deposit balance $1,350 at try-in.</p>
@@ -835,7 +835,7 @@
         <p>Request for estimate of benefit, tooth 16.</p>
         <div class="table-wrap"><table class="t"><thead><tr><th>Item</th><th>Tooth</th><th class="num">Fee</th></tr></thead><tbody><tr><td><span class="code">613</span> Full crown, non-metallic, indirect</td><td>16</td><td class="num">$1,750</td></tr><tr><td><span class="code">631</span> Provisional crown</td><td>16</td><td class="num">$260</td></tr></tbody></table></div>
         <p><b>Clinical reason:</b> crack through mesiolingual cusp under large MOD amalgam; positive bite test on release; pulp vital. Crown indicated to prevent cusp fracture and tooth loss.</p>
-        <p><b>Attachments:</b> bitewings (2 Dec 2026), intraoral photo 16.</p></div></div>`;
+        <p><b>Attachments:</b> bitewings (10 Dec 2026), intraoral photo 16.</p></div></div>`;
       foot = `<button class="btn" data-act="close">Close</button><button class="btn primary" data-act="toast-close" data-msg="Pre-approval request saved to Margaret's file (demo: nothing sent)">${ic("check")} Approve</button>`;
     } else if (id === "xray") {
       body = `<div class="assistive">Assistive only. Not a diagnosis. The dentist reviews every mark.</div>
@@ -858,7 +858,7 @@
         <p class="small muted">The clinical note stays in English. Only the patient's copy is translated, and you can talk in Korean during the consult.</p>`;
       foot = `<span data-nb-host><button class="btn" data-act="nb" data-nb="More languages: demo, not built yet. Mandarin, Vietnamese and Hindi are planned.">More languages</button></span><button class="btn primary" data-act="toast-close" data-msg="Sent to the patient in Korean (demo: nothing sent)">${ic("send")} Send in Korean</button>`;
     } else if (id === "lab") {
-      const cases = [["Ruth Kim", "Upper partial denture", "Due 12 Dec", "Try-in 3 Dec 9:30", "red", "Not dispatched"], ["Dylan Fraser", "Crown 46", "Due 9 Dec", "Fit 15 Dec", "green", "On track"], ["Margaret Ellis", "Crown 16 (after prep)", "Not sent yet", "Prep to book", "grey", "Waiting for signature"]];
+      const cases = [["Ruth Kim", "Upper partial denture", "Due 20 Dec", "Try-in 11 Dec 9:30", "red", "Not dispatched"], ["Dylan Fraser", "Crown 46", "Due 17 Dec", "Fit 23 Dec", "green", "On track"], ["Margaret Ellis", "Crown 16 (after prep)", "Not sent yet", "Prep to book", "grey", "Waiting for signature"]];
       body = `<div class="table-wrap"><table class="t"><thead><tr><th>Patient</th><th>Case</th><th>Lab</th><th>Appointment</th><th></th></tr></thead><tbody>${cases.map((c) => `<tr><td><b>${c[0]}</b></td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td><span class="pill ${c[4]}">${c[5]}</span></td></tr>`).join("")}</tbody></table></div>
         <div class="warn-banner">Ruth Kim's try-in is tomorrow at 9:30 but the lab has not dispatched the case.</div>`;
       foot = `<button class="btn" data-act="close">Close</button><button class="btn primary" data-act="toast-close" data-msg="Asked the lab for an update on Ruth Kim's case (demo: nothing sent)">${ic("mail")} Ask the lab</button>`;
@@ -899,7 +899,7 @@
       case "tooth": S.tooth = +el.dataset.n; renderScribe(); break;
       case "lang": S.ko = el.dataset.ko === "1"; renderScribe(); break;
       case "send-summary": toast("Sent to Margaret by email and SMS (demo: nothing is really sent)"); break;
-      case "recall": { const labels = ["Recall set for June 2027", "Crown prep: offered 3 times to Margaret by SMS (demo)", "Crown fit will be booked when the lab date is known (demo)", "Reminder set for 23 Dec (demo)"]; toast(labels[+el.dataset.i]); el.disabled = true; el.innerHTML = ic("check") + " Done"; break; }
+      case "recall": { const labels = ["Recall set for June 2027", "Crown prep: offered 3 times to Margaret by SMS (demo)", "Crown fit will be booked when the lab date is known (demo)", "Reminder set for 31 Dec (demo)"]; toast(labels[+el.dataset.i]); el.disabled = true; el.innerHTML = ic("check") + " Done"; break; }
       case "sync": S.scribe = "sync"; S.syncStep = -1; renderScribe(); break;
       case "pmstab": S.pmsTab = el.dataset.tab; renderScribe(); break;
       case "scribe-reset": stopTimer(); Object.assign(S, { consent: null, scribe: "consent", line: 0, word: 0, playing: false, noteTab: "note", syncStep: -1, pmsTab: "notes", noteEdited: false }); renderScribe(); break;

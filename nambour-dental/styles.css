@@ -8,9 +8,9 @@ html, body { margin: 0; }
   --text: #18212c;
   --muted: #5a6573;
   --faint: #8a94a1;
-  --accent: #0b7480;
-  --accent-dark: #075a63;
-  --accent-soft: #e4f3f4;
+  --accent: #d6336c;
+  --accent-dark: #a61e4d;
+  --accent-soft: #fdeef4;
   --amber: #a5650f;
   --amber-soft: #fdf3e2;
   --red: #b93a1c;
@@ -88,7 +88,7 @@ svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none;
 .row.end { justify-content: flex-end; }
 .spacer { flex: 1; }
 .spin { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
-.spin.dark { border-color: rgba(11,116,128,.25); border-top-color: var(--accent); }
+.spin.dark { border-color: rgba(214,51,108,.25); border-top-color: var(--accent); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Cards */

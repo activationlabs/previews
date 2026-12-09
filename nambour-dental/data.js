@@ -3,7 +3,7 @@ window.DEMO = {
   clinic: { name: "Nambour Dental (sample)", dentist: "Dr Hector Shin", manager: "Grace (practice manager)" },
   patient: {
     name: "Margaret Ellis", initials: "ME", age: 54, dob: "14/03/1972", fileNo: "10482",
-    appt: "Wed 2 Dec, 10:00", apptType: "Check-up and clean", fund: "Extras cover (sample fund)",
+    appt: "Thu 10 Dec, 10:00", apptType: "Check-up and clean", fund: "Extras cover (sample fund)",
     email: "m.ellis@example.com", phone: "0400 000 000"
   },
 
@@ -67,34 +67,34 @@ window.DEMO = {
 
   board: [
     { id: 1, name: "Margaret Ellis", plan: "16 ceramic crown", total: 2010, paid: 0, status: "quote", next: "Quote sent today: waiting for signature", due: "" },
-    { id: 2, name: "Tom Barker", plan: "Clear aligners, 14 months", total: 6400, paid: 3200, status: "plan", next: "Instalment 4 of 8 due 9 Dec", due: "9 Dec", inst: "3 of 8 paid" },
-    { id: 3, name: "Priya Nair", plan: "Root canal 36 and crown", total: 3150, paid: 1000, status: "overdue", next: "Balance overdue 21 days: second reminder sent", due: "11 Nov" },
+    { id: 2, name: "Tom Barker", plan: "Clear aligners, 14 months", total: 6400, paid: 3200, status: "plan", next: "Instalment 4 of 8 due 17 Dec", due: "17 Dec", inst: "3 of 8 paid" },
+    { id: 3, name: "Priya Nair", plan: "Root canal 36 and crown", total: 3150, paid: 1000, status: "overdue", next: "Balance overdue 21 days: second reminder sent", due: "19 Nov" },
     { id: 4, name: "Jack Moreno", plan: "Implant 21, stage 2", total: 5200, paid: 5200, status: "paid", next: "Paid in full", due: "" },
-    { id: 5, name: "Ruth Kim", plan: "Upper partial denture", total: 1850, paid: 500, status: "deposit", next: "Deposit paid, lab case due 12 Dec", due: "12 Dec" },
-    { id: 6, name: "Liam O'Connor", plan: "Two fillings, 24 and 25", total: 410, paid: 0, status: "overdue", next: "Overdue 9 days: call today", due: "23 Nov" },
+    { id: 5, name: "Ruth Kim", plan: "Upper partial denture", total: 1850, paid: 500, status: "deposit", next: "Deposit paid, lab case due 20 Dec", due: "20 Dec" },
+    { id: 6, name: "Liam O'Connor", plan: "Two fillings, 24 and 25", total: 410, paid: 0, status: "overdue", next: "Overdue 9 days: call today", due: "1 Dec" },
     { id: 7, name: "Hannah Lee", plan: "Whitening, take-home", total: 590, paid: 0, status: "quote", next: "Quote opened 3 times, not signed: chase 2 sent", due: "" },
-    { id: 8, name: "Dylan Fraser", plan: "Crown 46", total: 1980, paid: 990, status: "plan", next: "Instalment 2 of 2 due 15 Dec", due: "15 Dec", inst: "1 of 2 paid" },
+    { id: 8, name: "Dylan Fraser", plan: "Crown 46", total: 1980, paid: 990, status: "plan", next: "Instalment 2 of 2 due 23 Dec", due: "23 Dec", inst: "1 of 2 paid" },
     { id: 9, name: "Sofia Rossi", plan: "Wisdom teeth review", total: 260, paid: 260, status: "paid", next: "Paid in full", due: "" },
     { id: 10, name: "Noah Whitfield", plan: "Veneers 11, 21", total: 3800, paid: 0, status: "quote", next: "Quote expires in 5 days", due: "" },
-    { id: 11, name: "Emily Tran", plan: "Night guard", total: 650, paid: 325, status: "deposit", next: "Deposit paid, fit booked 4 Dec", due: "4 Dec" },
+    { id: 11, name: "Emily Tran", plan: "Night guard", total: 650, paid: 325, status: "deposit", next: "Deposit paid, fit booked 12 Dec", due: "12 Dec" },
     { id: 12, name: "George Patel", plan: "Extraction 47 and bone graft", total: 1450, paid: 400, status: "overdue", next: "Overdue 34 days: payment plan offered", due: "29 Oct" }
   ],
 
   tasks: [
     { id: "t1", title: "Go through the crown quote with Margaret Ellis", why: "From Dr Shin's consult at 10:00. Quote is ready.", act: "Open quote", go: "#/manager/quote" },
     { id: "t2", title: "Call Liam O'Connor about $410 overdue", why: "Two emails unanswered. Best time to call: after 4pm (from past calls).", act: "Call notes", nb: "Call notes: demo, not built yet. In the real version this logs the call and sets the next step." },
-    { id: "t3", title: "Confirm Ruth Kim's denture lab case", why: "Lab said 12 Dec. No dispatch notice yet.", act: "Draft email", nb: "Lab email draft: demo, not built yet. It will write to the lab with the case number." },
+    { id: "t3", title: "Confirm Ruth Kim's denture lab case", why: "Lab said 20 Dec. No dispatch notice yet.", act: "Draft email", nb: "Lab email draft: demo, not built yet. It will write to the lab with the case number." },
     { id: "t4", title: "Approve 3 chase-up emails", why: "Hannah Lee, Noah Whitfield, Priya Nair. Drafted overnight.", act: "Review", go: "#/manager/chase" },
     { id: "t5", title: "Fill 2 gaps in tomorrow's book", why: "11:30 and 3:15 cancelled. 4 patients on the short-notice list.", act: "Fill gaps", idea: "gaps" },
     { id: "t6", title: "Send Margaret's referral letter to the oral surgeon", why: "Letter drafted by the scribe, waiting for Dr Shin's OK.", act: "Open letter", go: "#/scribe" }
   ],
 
   chase: [
-    { when: "Wed 2 Dec, 11:05", what: "Quote emailed with e-sign link", who: "Sent automatically after the consult", state: "done" },
-    { when: "Wed 2 Dec, 11:40", what: "Opened on phone", who: "Email tracking", state: "done" },
-    { when: "Sat 5 Dec, 9:00", what: "Friendly reminder email", who: "Automatic, if not signed", state: "next" },
-    { when: "Wed 9 Dec, 10:00", what: "SMS: \"Any questions about your crown quote?\"", who: "Automatic, if not signed", state: "" },
-    { when: "Mon 14 Dec", what: "Task for Grace: phone call", who: "Added to the daily list", state: "" },
-    { when: "Wed 30 Dec", what: "Quote expires, fees held until then", who: "Patient told in each message", state: "" }
+    { when: "Thu 10 Dec, 11:05", what: "Quote emailed with e-sign link", who: "Sent automatically after the consult", state: "done" },
+    { when: "Thu 10 Dec, 11:40", what: "Opened on phone", who: "Email tracking", state: "done" },
+    { when: "Sun 13 Dec, 9:00", what: "Friendly reminder email", who: "Automatic, if not signed", state: "next" },
+    { when: "Thu 17 Dec, 10:00", what: "SMS: \"Any questions about your crown quote?\"", who: "Automatic, if not signed", state: "" },
+    { when: "Tue 22 Dec", what: "Task for Grace: phone call", who: "Added to the daily list", state: "" },
+    { when: "Thu 7 Jan", what: "Quote expires, fees held until then", who: "Patient told in each message", state: "" }
   ]
 };
