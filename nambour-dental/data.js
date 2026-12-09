@@ -112,7 +112,7 @@ window.DEMO = {
       { id: "w6", title: "George Patel: payment plan offer", why: "$1,050 overdue 34 days. Offer 4 fortnightly payments on Tue 15 Dec.", act: "Open", nb: "Payment plan offer: demo, not built yet." }
     ],
     doneEarlier: [
-      ["Mon", "Sent 6 recall SMS for January"], ["Mon", "Booked Dylan Fraser's crown fit"], ["Tue", "Recorded Emily Tran's deposit, $325"],
+      ["Mon", "Sent 6 recall emails for January"], ["Mon", "Booked Dylan Fraser's crown fit"], ["Tue", "Recorded Emily Tran's deposit, $325"],
       ["Tue", "Approved 2 chase-up emails"], ["Wed", "Sent Jack Moreno's receipt, paid in full"], ["Wed", "Imported November payments from the bank"]
     ]
   },
@@ -121,7 +121,7 @@ window.DEMO = {
     { when: "Thu 10 Dec, 11:05", what: "Quote emailed with e-sign link", who: "Sent automatically after the consult", state: "done" },
     { when: "Thu 10 Dec, 11:40", what: "Opened on phone", who: "Email tracking", state: "done" },
     { when: "Sun 13 Dec, 9:00", what: "Friendly reminder email", who: "Automatic, if not signed", state: "next" },
-    { when: "Thu 17 Dec, 10:00", what: "SMS: \"Any questions about your crown quote?\"", who: "Automatic, if not signed", state: "" },
+    { when: "Thu 17 Dec, 10:00", what: "Email: \"Any questions about your crown quote?\"", who: "Automatic, if not signed", state: "" },
     { when: "Tue 22 Dec", what: "Task for Grace: phone call", who: "Added to the daily list", state: "" },
     { when: "Thu 7 Jan", what: "Quote expires, fees held until then", who: "Patient told in each message", state: "" }
   ]

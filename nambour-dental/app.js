@@ -366,7 +366,7 @@
         <p class="muted small" style="margin-top:12px">Item numbers from the Australian Schedule of Dental Services and Glossary. Fees are sample fees; the real version uses your fee schedule.</p>`;
     }
     if (t === "recall") return `<div class="grid" style="gap:10px">
-      ${[["Recall: check-up and clean", "Early June 2027 (6 months)", "SMS reminder 2 weeks before", "Set in recall"],
+      ${[["Recall: check-up and clean", "Early June 2027 (6 months)", "Email reminder 2 weeks before", "Set in recall"],
          ["Crown preparation, 16", "60 min with Dr Shin", "After the quote is signed", "Book"],
          ["Crown fit, 16", "30 min, about 2 weeks after prep", "Lab case linked", "Book"],
          ["Oral surgeon referral, 38", "Letter ready to send", "Follow up in 3 weeks if no reply", "Remind me"]].map((r, i) => `
@@ -390,7 +390,7 @@
           <button class="chip ${S.ko ? "on" : ""}" data-act="lang" data-ko="1">한국어</button>
           <span class="spacer"></span>
           <button class="btn" data-act="send-summary">${ic("send")} Send to Margaret</button></div>
-        <div class="email"><div class="email-head"><span><b>To:</b> ${D.patient.name}, by email and SMS</span><span class="muted">Plain words, no jargon. Reviewed by you before it goes.</span></div>
+        <div class="email"><div class="email-head"><span><b>To:</b> ${D.patient.name}, by email</span><span class="muted">Plain words, no jargon. Reviewed by you before it goes.</span></div>
         <div class="email-body ${S.ko ? "ko-text" : ""}">${S.ko ? ko : en}</div></div>`;
     }
     if (t === "referral") return `<div class="row" style="margin-bottom:14px" data-nb-host>
@@ -502,7 +502,7 @@
       <tr class="new"><td>38</td><td></td><td>Partially erupted. Referred for extraction</td></tr>
       <tr><td>26</td><td>MO</td><td>Amalgam</td></tr><tr><td>36</td><td></td><td>Crown</td></tr></table>`;
     if (S.pmsTab === "recall") body = `<table><tr><th>Recall type</th><th>Interval</th><th>Due</th><th>Reminder</th></tr>
-      <tr class="new"><td>Exam, scale and clean</td><td>6 months</td><td>02/06/2027</td><td>SMS, 2 weeks before</td></tr></table>`;
+      <tr class="new"><td>Exam, scale and clean</td><td>6 months</td><td>02/06/2027</td><td>Email, 2 weeks before</td></tr></table>`;
     if (S.pmsTab === "letters") body = `<table><tr><th>Date</th><th>To</th><th>Subject</th></tr>
       <tr class="new"><td>10/12/2026${nf}</td><td>Dr A. Reid, OMFS</td><td>Referral: removal of 38, recurrent pericoronitis</td></tr></table>`;
     return `<div class="card pad"><p class="muted small" style="margin-bottom:10px">What the patient's file looks like afterwards (mock of the Dental4Windows record)</p>
@@ -661,7 +661,7 @@
         <div class="money-line total"><span>Margaret pays</span><span>${money(gap)}</span></div>
         <p class="muted small" style="margin:4px 0 10px">Estimate from ${D.patient.fund}, checked against her remaining annual limit (${money(1400)} left). Final amount depends on the fund at claim time.</p>
         ${S.quoteSent
-          ? `<div class="ok-banner">${ic("check")} Sent by email and SMS at 11:05</div>
+          ? `<div class="ok-banner">${ic("check")} Sent by email at 11:05</div>
              <a class="btn primary big" href="#/manager/sign">${ic("pen")} See what Margaret sees</a>
              <a class="btn" href="#/manager/chase">Chase-ups for this quote</a>`
           : `<button class="btn primary big" data-act="send-quote">${ic("send")} Send for e-signature</button>
@@ -700,7 +700,7 @@
           <dt>Document</dt><dd>Crown quote and consent, tooth 16</dd>
           <dt>Signed by</dt><dd>${D.patient.name}</dd>
           <dt>When</dt><dd>${S.signedAt}, Thu 10 Dec 2026</dd>
-          <dt>How</dt><dd>${S.sigMode === "draw" ? "Drawn signature" : "Typed name"} on her phone, link sent by SMS</dd>
+          <dt>How</dt><dd>${S.sigMode === "draw" ? "Drawn signature" : "Typed name"} on her phone, link sent by email</dd>
           <dt>Option</dt><dd>${o.label}</dd>
           <dt>Payment</dt><dd>${pay[1]}</dd>
           <dt>Saved to</dt><dd>Dental4Windows correspondence, PDF</dd>
@@ -738,12 +738,12 @@
       { when: "Tue 1 Dec", what: "Quote emailed with e-sign link", who: "Automatic", state: "done" },
       { when: "Tue 1 Dec to Wed 9 Dec", what: "Opened 3 times", who: "Email tracking", state: "done" },
       { when: "Fri 4 Dec", what: "Friendly reminder email", who: "Automatic", state: "done" },
-      { when: "Wed 9 Dec", what: "SMS: \"Any questions about your whitening quote?\"", who: "Automatic", state: "done" },
+      { when: "Wed 9 Dec", what: "Email: \"Any questions about your whitening quote?\"", who: "Automatic", state: "done" },
       { when: "Fri 11 Dec", what: "Draft ready: offer a 10 minute call", who: "Waiting for Grace's OK", state: "next" }
     ] : [
       { when: "Sun 15 Nov", what: "Quote emailed with e-sign link", who: "Automatic", state: "done" },
       { when: "Thu 19 Nov", what: "Reminder email", who: "Automatic", state: "done" },
-      { when: "Tue 24 Nov", what: "SMS reminder", who: "Automatic", state: "done" },
+      { when: "Tue 24 Nov", what: "Second reminder email", who: "Automatic", state: "done" },
       { when: "Tue 15 Dec", what: "Draft ready: quote expires in 5 days", who: "Waiting for Grace's OK", state: "next" }
     ];
     const firstName = sel ? sel.name.split(" ")[0] : "";
@@ -761,7 +761,7 @@
       <div class="grid" style="gap:16px">
         <div class="card"><div class="card-head"><h3>Waiting for a signature</h3></div><div class="card-body grid" style="gap:8px">${list || '<p class="muted">None</p>'}</div></div>
         <div class="card"><details class="disc" style="border:0"><summary>Chase-up rules</summary><div class="inner grid" style="gap:8px">
-          ${[["Reminder email after 3 days", true], ["SMS after 7 days", true], ["Call task for Grace after 12 days", true], ["Stop when signed or declined", true], ["Ask Grace before sending after day 14", true]].map((r, i) => `<label class="check"><input type="checkbox" ${r[1] ? "checked" : ""} data-act="rule" data-i="${i}"> ${r[0]}</label>`).join("")}
+          ${[["Reminder email after 3 days", true], ["Second email after 7 days", true], ["Call task for Grace after 12 days", true], ["Stop when signed or declined", true], ["Ask Grace before sending after day 14", true]].map((r, i) => `<label class="check"><input type="checkbox" ${r[1] ? "checked" : ""} data-act="rule" data-i="${i}"> ${r[0]}</label>`).join("")}
         </div></details></div>
       </div></div>`;
   }
@@ -804,7 +804,7 @@
           <div class="card stat ${r.status === "overdue" ? "red" : ""}"><div class="label">Owing</div><div class="value">${money(owing)}</div></div>
         </div>
         <div class="row">${statusPill(r.status)} <span class="muted small">${r.next}</span></div>
-        ${r.inst ? `<p class="small">Payment plan: ${r.inst}. Next ${r.due}. Automatic SMS 2 days before.</p>` : ""}
+        ${r.inst ? `<p class="small">Payment plan: ${r.inst}. Next ${r.due}. Automatic email reminder 2 days before.</p>` : ""}
         <details class="disc" style="border:1px solid var(--line);border-radius:10px"><summary>History</summary><div class="inner"><ul class="audit">
           <li><span class="when">Quote</span><span>Quote sent and ${r.status === "quote" ? "waiting for signature" : "signed"}</span></li>
           ${hist.map((h) => `<li><span class="when">${h[2]}</span><span>${h[0]}: ${h[1]}</span></li>`).join("")}
@@ -872,7 +872,7 @@
         ["1:30", "Jack Moreno · implant review", ""], ["3:15", gapState.filled ? "Emily Tran · booked from short-notice list" : "Cancelled: Dylan Fraser", gapState.filled ? "filled" : "gap"], ["4:00", "George Patel · extraction review", ""]];
       const risk = [["George Patel", 72, "Missed 2 of last 5, booked 6 weeks ago, balance owing"], ["Sofia Rossi", 41, "First visit in 2 years"], ["Tom Barker", 8, "Always on time"]];
       body = `<h3>Tomorrow, Fri 11 Dec</h3><div class="grid" style="gap:6px">${slots.map((s) => `<div class="slot ${s[2]}"><b>${s[0]}</b><span>${s[1]}</span><span>${s[2] === "gap" ? '<span class="pill amber">Gap</span>' : s[2] === "filled" ? '<span class="pill green">Filled</span>' : ""}</span></div>`).join("")}</div>
-        ${gapState.offered && !gapState.filled ? `<div class="warn-banner"><span class="spin dark"></span> Offered to 4 patients on the short-notice list by SMS. Waiting for replies...</div>` : ""}
+        ${gapState.offered && !gapState.filled ? `<div class="warn-banner"><span class="spin dark"></span> Offered to 4 patients on the short-notice list by email. Waiting for replies...</div>` : ""}
         ${gapState.filled ? `<div class="ok-banner">${ic("check")} Both gaps filled in 3 minutes. Dental4Windows appointment book updated.</div>` : ""}
         <h3 style="margin-top:6px">No-show risk</h3>
         <div class="grid" style="gap:6px">${risk.map((r) => `<div class="slot risk-row"><span><b>${r[0]}</b><br><span class="muted small">${r[2]}</span></span><span class="risk hide-phone"><div style="width:${r[1]}%;background:${r[1] > 60 ? "var(--red)" : r[1] > 30 ? "var(--amber)" : "var(--green)"}"></div></span>${r[1] > 30 ? `<button class="btn" data-act="remind-risk" data-n="${esc(r[0])}" ${gapState.reminded[r[0]] ? "disabled" : ""}>${gapState.reminded[r[0]] ? "Reminded" : "Extra reminder"}</button>` : '<span class="muted small" style="width:110px;text-align:right">Low</span>'}</div>`).join("")}</div>`;
@@ -955,8 +955,8 @@
       case "notetab": S.noteTab = el.dataset.tab; renderScribe(); break;
       case "tooth": S.tooth = +el.dataset.n; renderScribe(); break;
       case "lang": S.ko = el.dataset.ko === "1"; renderScribe(); break;
-      case "send-summary": toast("Sent to Margaret by email and SMS (demo: nothing is really sent)"); break;
-      case "recall": { const labels = ["Recall set for June 2027", "Crown prep: offered 3 times to Margaret by SMS (demo)", "Crown fit will be booked when the lab date is known (demo)", "Reminder set for 31 Dec (demo)"]; toast(labels[+el.dataset.i]); el.disabled = true; el.innerHTML = ic("check") + " Done"; break; }
+      case "send-summary": toast("Sent to Margaret by email (demo: nothing is really sent)"); break;
+      case "recall": { const labels = ["Recall set for June 2027", "Crown prep: offered 3 times to Margaret by email (demo)", "Crown fit will be booked when the lab date is known (demo)", "Reminder set for 31 Dec (demo)"]; toast(labels[+el.dataset.i]); el.disabled = true; el.innerHTML = ic("check") + " Done"; break; }
       case "sync": S.scribe = "sync"; S.syncStep = -1; renderScribe(); break;
       case "pmstab": S.pmsTab = el.dataset.tab; renderScribe(); break;
       case "scribe-reset": stopTimer(); Object.assign(S, { consent: null, scribe: "consent", line: 0, word: 0, playing: false, noteTab: "note", syncStep: -1, pmsTab: "notes", noteEdited: false }); renderScribe(); break;
@@ -968,7 +968,7 @@
       case "flag": { const id = +el.dataset.id; S.flags[id] = !S.flags[id]; renderManager("board"); break; }
       case "opt": S.opt = el.value; renderManager("quote"); break;
       case "pay": S.pay = el.value; renderManager("quote"); break;
-      case "send-quote": S.quoteSent = true; toast("Quote sent to Margaret by email and SMS (demo)"); renderManager("quote"); break;
+      case "send-quote": S.quoteSent = true; toast("Quote sent to Margaret by email (demo)"); renderManager("quote"); break;
       case "agree": checkSign(); break;
       case "sigmode": S.sigMode = S.sigMode === "draw" ? "type" : "draw"; S.sigInk = false; { const ag = $("#agree") && $("#agree").checked; renderManager("sign"); if (ag) $("#agree").checked = true; checkSign(); } break;
       case "sigclear": S.sigInk = false; renderManager("sign"); checkSign(); break;
