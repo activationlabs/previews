@@ -451,3 +451,12 @@ footer .spacer { flex: 1; }
 @media (max-width: 900px) { .ho-body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .ho-body { grid-template-columns: 1fr; gap: 0; } .kanban { grid-auto-columns: 78%; } }
 .ktot { font-size: 13px; padding: 0 2px 2px; }
+.kcard.flagged { border: 2px solid var(--red); padding: 9px 11px; box-shadow: 0 0 0 3px var(--red-soft); }
+.flag-btn { color: var(--faint); }
+.flag-btn:hover { color: var(--red); }
+.flag-btn.on { color: var(--red); background: var(--red-soft); border-color: transparent; }
+.flag-btn.on svg { fill: currentColor; }
+.pill svg { width: 12px; height: 12px; }
+.flag-btn { border-color: transparent; background: transparent; opacity: 0; }
+.kcard:hover .flag-btn, .kcard:focus-within .flag-btn, .flag-btn.on { opacity: 1; }
+@media (hover: none) { .flag-btn { opacity: 1; } }

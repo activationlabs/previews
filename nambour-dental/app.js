@@ -38,6 +38,7 @@
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
     handover: '<path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/>'
   };
   const ic = (n, extra) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${extra || ""}>${ICONS[n]}</svg>`;
@@ -47,7 +48,7 @@
     consent: null, consentAt: "", scribe: "consent", line: 0, word: 0, playing: false, speed: 1,
     noteTab: "note", tooth: 16, ko: false, syncStep: -1, pmsTab: "notes",
     quoteSent: false, opt: "A", pay: "full", signed: false, signedAt: "", sigMode: "draw", sigInk: false,
-    filter: "all", q: "", done: {}, chaseSel: 1, payments: {}, noteEdited: false, stage: {}, hoOpen: false
+    filter: "all", q: "", done: {}, chaseSel: 1, payments: {}, noteEdited: false, stage: {}, hoOpen: false, flags: { 3: true }
   });
   let S = fresh();
   let timer = null;
@@ -555,7 +556,6 @@
       <div class="card stat"><div class="label">Collected in December</div><div class="value">${money(4180 + extra)}</div><div class="sub">Payment plans on track: 2 of 2</div></div></div>`;
   }
 
-  const NEXT = { quote: "signed", signed: "deposit", deposit: "plan", plan: "paid", overdue: "paid" };
   const STAGES = [["quote", "Quote sent", "blue"], ["signed", "Signed", "green"], ["deposit", "Deposit and lab", "amber"], ["plan", "Paying off", "violet"], ["overdue", "Overdue", "red"], ["paid", "Paid", "green"]];
 
   function handoverCard() {
@@ -575,14 +575,14 @@
       const sum = cards.reduce((a, r) => a + (st[0] === "paid" || st[0] === "quote" ? r.total : Math.max(0, r.total - r.paid)), 0);
       const last = st[0] === "paid";
       return `<section class="kcol" data-stage="${st[0]}"><header><span class="pill ${st[2]}">${st[1]}</span><span class="muted small">${cards.length}</span></header><div class="ktot"><b>${money(sum)}</b> <span class="muted">${st[0] === "paid" ? "paid" : st[0] === "quote" ? "quoted" : "owing"}</span></div>
-        <div class="kcards">${cards.map((r) => `<article class="kcard" draggable="true" data-act="card" data-id="${r.id}" tabindex="0" aria-label="${esc(r.name)}, ${esc(r.plan)}">
-          <div class="kt"><b>${r.name}</b>${last ? "" : `<button class="icon-btn sm" data-act="stage-next" data-id="${r.id}" title="${NEXT[st[0]] === "paid" ? "Record payment" : "Move to " + STAGES.find((x) => x[0] === NEXT[st[0]])[1]}" aria-label="${NEXT[st[0]] === "paid" ? "Record payment for " + esc(r.name) : "Move " + esc(r.name) + " to " + STAGES.find((x) => x[0] === NEXT[st[0]])[1]}">${ic("arrow")}</button>`}</div>
+        <div class="kcards">${cards.map((r) => `<article class="kcard${S.flags[r.id] ? " flagged" : ""}" draggable="true" data-act="card" data-id="${r.id}" tabindex="0" aria-label="${esc(r.name)}, ${esc(r.plan)}">
+          <div class="kt"><b>${r.name}</b><button class="icon-btn sm flag-btn ${S.flags[r.id] ? "on" : ""}" data-act="flag" data-id="${r.id}" aria-pressed="${!!S.flags[r.id]}" title="${S.flags[r.id] ? "Remove flag" : "Flag"}" aria-label="${S.flags[r.id] ? "Remove flag from" : "Flag"} ${esc(r.name)}">${ic("flag")}</button></div>
           <div class="muted small">${r.plan}</div>
           <div class="kmeta"><span>${st[0] === "paid" ? money(r.total) : `${money(Math.max(0, r.total - r.paid))} <span class="muted">of ${money(r.total)}</span>`}</span>${r.due ? `<span class="pill ${st[0] === "overdue" ? "red" : "grey"}">${st[0] === "overdue" ? "Since " : "Due "}${r.due}</span>` : ""}</div>
           <div class="knext">${r.next}</div></article>`).join("") || `<p class="muted small kempty">Nobody here</p>`}</div></section>`;
     }).join("");
     return `<div class="grid" style="gap:16px">${handoverCard()}${stats(rows)}
-      <div class="card"><div class="card-head"><h3>Treatment pipeline</h3><span class="muted small">${rows.length} patients</span><span class="spacer"></span><span class="muted small hide-phone">Drag a card, or use the arrow, to move it. Paid moves on its own when the money is in.</span></div>
+      <div class="card"><div class="card-head"><h3>Treatment pipeline</h3><span class="muted small">${rows.length} patients</span>${Object.values(S.flags).filter(Boolean).length ? `<span class="pill red">${ic("flag")} ${Object.values(S.flags).filter(Boolean).length} flagged</span>` : ""}</div>
       <div class="kanban">${cols}</div></div></div>`;
   }
 
@@ -600,7 +600,7 @@
     const left = all.filter((t) => !S.done[t.id]).length;
     const doneEarlier = D.weekTasks.doneEarlier;
     return `<div class="grid" style="gap:16px">${handoverCard()}${stats(rows)}
-      <div class="card"><div class="card-head"><h3>This week</h3><span class="muted small">${left} open</span><span class="spacer"></span><span class="muted small hide-phone">Anything not done today moves to tomorrow on its own</span></div>
+      <div class="card"><div class="card-head"><h3>This week</h3><span class="muted small">${left} open</span></div>
         ${days.map((d) => d[2].length ? `<div class="day-head"><b>${d[0]}</b>${d[1] ? `<span class="muted small">${d[1]}</span>` : ""}<span class="muted small">${d[2].filter((t) => !S.done[t.id]).length} open</span></div>${d[2].map(task).join("")}` : "").join("")}
         <details class="done-earlier"><summary class="muted small">Done Mon to Wed: ${doneEarlier.length}</summary>${doneEarlier.map((t) => `<div class="task done"><input type="checkbox" checked disabled aria-label="Done"><div><div class="ttl">${t[1]}</div><div class="why">${t[0]}</div></div></div>`).join("")}</details>
       </div></div>`;
@@ -946,7 +946,7 @@
       // manager
       case "task": S.done[el.dataset.id] = el.checked; renderManager("week"); break;
       case "card": rowModal(+el.dataset.id); break;
-      case "stage-next": { e.stopPropagation(); const r = boardRows().find((x) => x.id === +el.dataset.id); const nx = STAGES.find((st) => st[0] === NEXT[r.status]); if (nx[0] === "paid") { payModal(r.id); break; } S.stage[r.id] = nx[0]; toast(`${r.name} moved to ${nx[1]}`); renderManager("board"); break; }
+      case "flag": { const id = +el.dataset.id; S.flags[id] = !S.flags[id]; renderManager("board"); break; }
       case "opt": S.opt = el.value; renderManager("quote"); break;
       case "pay": S.pay = el.value; renderManager("quote"); break;
       case "send-quote": S.quoteSent = true; toast("Quote sent to Margaret by email and SMS (demo)"); renderManager("quote"); break;
