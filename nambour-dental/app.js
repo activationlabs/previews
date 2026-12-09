@@ -979,16 +979,30 @@
     }
   });
   document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("details.handover")) S.hoOpen = e.target.open; }, true);
-  let dragId = null;
-  document.addEventListener("dragstart", (e) => { const c = e.target.closest && e.target.closest(".kcard"); if (!c) return; dragId = +c.dataset.id; c.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(dragId)); });
-  document.addEventListener("dragend", () => { dragId = null; document.querySelectorAll(".kcard.dragging, .kcol.over").forEach((x) => x.classList.remove("dragging", "over")); });
-  document.addEventListener("dragover", (e) => { const col = e.target.closest && e.target.closest(".kcol"); if (!col || dragId == null) return; e.preventDefault(); document.querySelectorAll(".kcol.over").forEach((x) => x !== col && x.classList.remove("over")); col.classList.add("over"); });
-  document.addEventListener("drop", (e) => {
-    const col = e.target.closest && e.target.closest(".kcol"); if (!col || dragId == null) return; e.preventDefault();
-    const st = col.dataset.stage, r = boardRows().find((x) => x.id === dragId), id = dragId; dragId = null;
+  let dragId = null, overStage = null;
+  const elOf = (e) => (e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement) || document.body;
+  function moveCard(id, st) {
+    const r = boardRows().find((x) => x.id === id);
     if (!r || r.status === st) { renderManager("board"); return; }
     if (st === "paid") { renderManager("board"); payModal(id); return; }
-    S.stage[id] = st; toast(`${r.name} moved to ${STAGES.find((x) => x[0] === st)[1]}`); renderManager("board");
+    S.stage[id] = st; renderManager("board"); toast(`${r.name} moved to ${STAGES.find((x) => x[0] === st)[1]}`);
+  }
+  document.addEventListener("dragstart", (e) => { const c = elOf(e).closest(".kcard"); if (!c) return; dragId = +c.dataset.id; overStage = null; c.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(dragId)); } catch (_) {} });
+  document.addEventListener("dragenter", (e) => { if (dragId != null && elOf(e).closest(".kcol")) e.preventDefault(); });
+  document.addEventListener("dragover", (e) => {
+    if (dragId == null) return; const col = elOf(e).closest(".kcol"); if (!col) { overStage = null; document.querySelectorAll(".kcol.over").forEach((x) => x.classList.remove("over")); return; }
+    e.preventDefault(); e.dataTransfer.dropEffect = "move"; overStage = col.dataset.stage;
+    document.querySelectorAll(".kcol.over").forEach((x) => x !== col && x.classList.remove("over")); col.classList.add("over");
+  });
+  document.addEventListener("drop", (e) => {
+    if (dragId == null) return; const col = elOf(e).closest(".kcol"); if (!col) return; e.preventDefault();
+    const id = dragId; dragId = null; overStage = null; moveCard(id, col.dataset.stage);
+  });
+  document.addEventListener("dragend", () => {
+    document.querySelectorAll(".kcard.dragging, .kcol.over").forEach((x) => x.classList.remove("dragging", "over"));
+    // Some browsers drop the "drop" event; fall back to the last column the card was over.
+    if (dragId != null && overStage) { const id = dragId, st = overStage; dragId = null; overStage = null; moveCard(id, st); }
+    dragId = null; overStage = null;
   });
   document.addEventListener("input", (e) => {
     const el = e.target;
