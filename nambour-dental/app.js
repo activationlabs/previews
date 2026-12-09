@@ -530,7 +530,7 @@
     const owing = rows.filter((r) => r.status === "overdue").length;
     const awaiting = rows.filter((r) => r.status === "quote").length;
     const open = D.tasks.filter((t) => !S.done[t.id]).length;
-    const nav = [["board", "Pipeline", ""], ["week", "This week", open], ["quote", "Quote", ""], ["sign", "Patient signs", ""], ["chase", "Chase-ups", awaiting], ["money", "Patients and money", owing]];
+    const nav = [["board", "Pipeline", ""], ["money", "Patients and Accounts", owing], ["week", "This week", open], ["quote", "Quote", ""], ["sign", "Patient signs", ""], ["chase", "Chase-ups", awaiting]];
     let body = "";
     if (sub === "quote") body = quoteView();
     else if (sub === "sign") body = signView();
@@ -730,6 +730,13 @@
     b.disabled = !(agreed && (S.sigMode === "draw" ? S.sigInk : typed));
   }
 
+  const NDP_LOGO = `<svg class="ndp-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0f5c63"/><path d="M14 10c-3.6 0-6 3-6 7 0 4 2.4 7 3 10.6.5 3 1.2 4.6 2.8 4.6s2.1-2.9 2.7-5.2c.4-1.2 1-1.8 3.5-1.8s3.1.6 3.5 1.8c.6 2.3 1.1 5.2 2.7 5.2s2.3-1.6 2.8-4.6C29.6 24 32 21 32 17c0-4-2.4-7-6-7-3 0-4.2 1.4-6 1.4S17 10 14 10z" fill="#fff"/><path d="M8 33c6-3 18-3 24 0" stroke="#7fd1c7" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+  const brandEmail = (body) => `<div class="ndp-mail">
+      <div class="ndp-head">${NDP_LOGO}<div><div class="ndp-name">Nambour Dental Practice</div><div class="ndp-tag">Family and general dentistry</div></div></div>
+      <div class="ndp-body">${body}</div>
+      <div class="ndp-sig">${NDP_LOGO}<div><b>Grace</b><div>Practice Manager, Nambour Dental Practice</div><div class="ndp-contact"><span>(07) 5550 4410</span><span>hello@example.com</span><span>Nambour QLD 4560</span></div></div></div>
+      <div class="ndp-foot">You're receiving this because you have a treatment quote with us. Reply to this email with any questions.</div></div>`;
+
   function chaseView(rows) {
     const waiting = rows.filter((r) => r.status === "quote");
     const sel = waiting.find((r) => r.id === S.chaseSel) || waiting[0];
@@ -747,16 +754,16 @@
       { when: "Tue 15 Dec", what: "Draft ready: quote expires in 5 days", who: "Waiting for Grace's OK", state: "next" }
     ];
     const firstName = sel ? sel.name.split(" ")[0] : "";
-    const preview = sel ? (sel.id === 1 ? `<p>Hi ${firstName},</p><p>Just a friendly reminder about your crown quote from Dr Shin. You can read it and sign on your phone in a minute.</p><p><button class="fake-link" data-act="email-link">View and sign your quote</button></p><p>If you have questions about the cost or your health fund, reply here or call us. Your fees are held until 7 January.</p><p>Grace, Nambour Dental</p>`
-      : sel.id === 7 ? `<p>Hi ${firstName},</p><p>I noticed you've had a look at your whitening quote. Happy to talk it through: would a quick 10 minute call this week help? Just reply with a time that suits.</p><p>Grace, Nambour Dental</p>`
-      : `<p>Hi ${firstName},</p><p>Your veneer quote from Dr Shin is held until 20 December. After that the fees may change. If you'd like to go ahead, you can sign here:</p><p><button class="fake-link" data-act="email-link">View and sign your quote</button></p><p>Grace, Nambour Dental</p>`) : "";
+    const preview = sel ? (sel.id === 1 ? `<p>Hi ${firstName},</p><p>Just a friendly reminder about your crown quote from Dr Shin. You can read it and sign on your phone in a minute.</p><p><button class="fake-link" data-act="email-link">View and sign your quote</button></p><p>If you have questions about the cost or your health fund, reply here or call us. Your fees are held until 7 January.</p><p>Kind regards,</p>`
+      : sel.id === 7 ? `<p>Hi ${firstName},</p><p>I noticed you've had a look at your whitening quote. Happy to talk it through: would a quick 10 minute call this week help? Just reply with a time that suits.</p><p>Kind regards,</p>`
+      : `<p>Hi ${firstName},</p><p>Your veneer quote from Dr Shin is held until 20 December. After that the fees may change. If you'd like to go ahead, you can sign here:</p><p><button class="fake-link" data-act="email-link">View and sign your quote</button></p><p>Kind regards,</p>`) : "";
     const isNext = steps.find((s) => s.state === "next");
     return `<div class="grid side">
       <div class="grid" style="gap:16px">
         <div class="card"><div class="card-head" style="flex-wrap:wrap"><h3>${sel ? sel.name : "No quotes waiting"}</h3><span class="spacer"></span>${sel ? `<button class="btn" data-act="chase-now">${ic("send")} Send next one now</button>` : ""}</div>
           <div class="card-body">${sel ? `<ul class="timeline">${steps.map((s) => `<li class="${s.state}"><span class="tdot"></span><b>${s.what}</b><div class="when">${s.when} · ${s.who}</div></li>`).join("")}</ul>` : `<p class="muted">All quotes are signed.</p>`}</div></div>
         ${sel ? `<div class="card"><div class="card-head"><h3>Next message</h3><span class="spacer"></span><span class="muted small">${isNext ? isNext.when : ""}</span></div><div class="card-body">
-          <div class="email"><div class="email-head"><span><b>To:</b> ${sel.name}</span><span><b>Subject:</b> Your quote from Nambour Dental</span></div><div class="email-body">${preview}</div></div></div></div>` : ""}
+          <div class="email"><div class="email-head"><span><b>From:</b> Grace at Nambour Dental Practice</span><span><b>To:</b> ${sel.name}</span><span><b>Subject:</b> Your quote from Nambour Dental Practice</span></div>${brandEmail(preview)}</div></div></div>` : ""}
       </div>
       <div class="grid" style="gap:16px">
         <div class="card"><div class="card-head"><h3>Waiting for a signature</h3></div><div class="card-body grid" style="gap:8px">${list || '<p class="muted">None</p>'}</div></div>
