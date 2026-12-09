@@ -730,11 +730,10 @@
     b.disabled = !(agreed && (S.sigMode === "draw" ? S.sigInk : typed));
   }
 
-  const NDP_LOGO = `<svg class="ndp-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0f5c63"/><path d="M14 10c-3.6 0-6 3-6 7 0 4 2.4 7 3 10.6.5 3 1.2 4.6 2.8 4.6s2.1-2.9 2.7-5.2c.4-1.2 1-1.8 3.5-1.8s3.1.6 3.5 1.8c.6 2.3 1.1 5.2 2.7 5.2s2.3-1.6 2.8-4.6C29.6 24 32 21 32 17c0-4-2.4-7-6-7-3 0-4.2 1.4-6 1.4S17 10 14 10z" fill="#fff"/><path d="M8 33c6-3 18-3 24 0" stroke="#7fd1c7" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
   const brandEmail = (body) => `<div class="ndp-mail">
-      <div class="ndp-head">${NDP_LOGO}<div><div class="ndp-name">Nambour Dental Practice</div><div class="ndp-tag">Family and general dentistry</div></div></div>
+      <div class="ndp-head"><img src="img/ndp-logo.png" alt="Nambour Dental Practice" width="152" height="32"></div>
       <div class="ndp-body">${body}</div>
-      <div class="ndp-sig">${NDP_LOGO}<div><b>Grace</b><div>Practice Manager, Nambour Dental Practice</div><div class="ndp-contact"><span>(07) 5550 4410</span><span>hello@example.com</span><span>Nambour QLD 4560</span></div></div></div>
+      <div class="ndp-sig"><img src="img/ndp-mark.png" alt="" width="28" height="31"><div><b>Grace</b><div>Practice Manager, Nambour Dental Practice</div><div class="ndp-contact"><span>(07) 5550 4410</span><span>hello@example.com</span><span>Nambour QLD 4560</span></div></div></div>
       <div class="ndp-foot">You're receiving this because you have a treatment quote with us. Reply to this email with any questions.</div></div>`;
 
   function chaseView(rows) {
