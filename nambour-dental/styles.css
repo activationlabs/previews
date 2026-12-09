@@ -486,3 +486,7 @@ footer .spacer { flex: 1; }
 .btn.sm svg { width: 14px; height: 14px; }
 .pay-input input::-webkit-outer-spin-button, .pay-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .pay-input input { -moz-appearance: textfield; }
+/* Clickable things never pick up a text selection on click, double-click or drag */
+.kcard, .kcol header, .chip, .btn, .icon-btn, .who, .pill, tr.click, .slot, .opt, .nav a, .sub-nav a, .tab, .step, summary, .task input, .fake-link {
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
