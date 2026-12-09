@@ -45,7 +45,7 @@
 
   // ---------- State ----------
   const fresh = () => ({
-    consent: null, consentAt: "", scribe: "consent", line: 0, word: 0, playing: false, speed: 1,
+    consent: null, consentAt: "", scribe: "day", chartEdits: {}, mDone: false, line: 0, word: 0, playing: false, speed: 1,
     noteTab: "note", tooth: 16, ko: false, syncStep: -1, pmsTab: "notes",
     quoteSent: false, opt: "A", pay: "full", signed: false, signedAt: "", sigMode: "draw", sigInk: false,
     filter: "all", q: "", done: {}, chaseSel: 1, payments: {}, noteEdited: false, stage: {}, flags: { 3: true }
@@ -170,18 +170,38 @@
   }
 
   function renderScribe() {
-    document.title = "Dental scribe · Chairside";
-    const head = `<div class="page-head"><div><h1>Dental scribe</h1><p class="muted">One consult, start to finish. Sample patient.</p></div>
-      <div class="row"><button class="btn ghost" data-act="scribe-reset">${ic("reset")} Start over</button></div></div>`;
+    document.title = "Today · Chairside";
+    if (S.scribe === "day") { app.innerHTML = dayView(); return; }
+    const head = `<div class="crumb"><a href="#/scribe" data-act="to-day">${ic("back")} Today</a><span class="muted">/</span><b>${D.patient.name}</b></div>`;
     let body = "";
     if (S.scribe === "consent") body = consentView();
     else if (S.scribe === "consult" || S.scribe === "writing") body = consultView();
     else if (S.scribe === "note") body = noteView();
     else body = syncView();
-    app.innerHTML = head + stepper() + `<div class="grid" style="gap:14px">${patientStrip()}${body}</div>`;
+    app.innerHTML = head + `<div class="grid" style="gap:14px">${patientStrip()}${body}</div>`;
     if (S.scribe === "consult") { paintTranscript(); if (S.playing) tick(); }
+    if (S.scribe === "note") markHl();
     if (S.scribe === "writing") setTimeout(() => { if (S.scribe === "writing") { S.scribe = "note"; renderScribe(); } }, 1600);
     if (S.scribe === "sync") runSync();
+  }
+
+  function dayView() {
+    const appts = D.today.map((a) => Object.assign({}, a, a.id === "m" && S.mDone ? { state: "done" } : {}));
+    const left = appts.filter((a) => a.state !== "done").length;
+    const stateCell = (a) => a.state === "done" ? '<span class="pill green">Note in D4W</span>' : a.state === "here" ? '<span class="pill amber">In the chair</span>' : '<span class="muted small">Booked</span>';
+    const action = (a) => a.state === "done" ? `<button class="btn sm" data-act="${a.id === "m" ? "view-note" : "nb"}" data-nb="Earlier notes open from the patient's file in Dental4Windows (demo).">View note</button>`
+      : a.id === "m" ? `<button class="btn primary sm" data-act="start-appt">${ic("mic")} Start consult</button>`
+      : `<button class="btn sm" data-act="nb" data-nb="Only Margaret's consult is scripted in this demo.">${ic("mic")} Start consult</button>`;
+    return `<div class="page-head"><div><h1>Today, Thu 10 Dec</h1><p class="muted">Dr Shin · ${appts.length} patients · ${left} to go</p></div></div>
+      <div class="card"><div class="table-wrap"><table class="t day">
+        <thead><tr><th>Time</th><th>Patient</th><th>Visit</th><th>Alerts</th><th>Status</th><th></th></tr></thead>
+        <tbody>${appts.map((a) => `<tr class="${a.state}${a.id === "m" && !S.mDone ? " next" : ""}">
+          <td class="num-l"><b>${a.time}</b><div class="muted small">${a.mins} min</div></td>
+          <td><b>${a.name}</b> <span class="muted small">${a.age}</span></td>
+          <td>${a.why}</td>
+          <td><div class="row" style="gap:4px;flex-wrap:wrap">${a.alert ? `<span class="pill red">${a.alert}</span>` : ""}${a.ko ? '<span class="pill blue">한국어</span>' : ""}${a.owes ? `<span class="pill amber">Owes ${money(a.owes)}</span>` : ""}</div></td>
+          <td>${stateCell(a)}</td>
+          <td class="num" data-nb-host>${action(a)}</td></tr>`).join("")}</tbody></table></div></div>`;
   }
 
   function consentView() {
@@ -310,45 +330,49 @@
   // ----- Note -----
   const src = (t) => { const l = D.script.find((x) => x.t === t); return `<span class="src" title="${l ? esc((l.who === "dr" ? "Dr Shin: " : l.who === "pt" ? "Margaret: " : "Sue: ") + l.text) : ""}">${t}</span>`; };
   function noteView() {
-    const tabs = [["note", "Clinical note"], ["chart", "Tooth chart"], ["items", "Item numbers"], ["recall", "Recall and bookings"], ["patient", "For the patient"], ["referral", "Referral letter"]];
-    return `<div class="card">
-      <div class="card-head" style="flex-wrap:wrap">
-        <div class="spacer"><h3>Note ready for review</h3><p class="muted small">Written from the 3 minute consult. Click any text to change it.</p></div>
-        <div class="row" data-nb-host>
-          <button class="icon-btn" data-act="nb" data-nb="Print: demo, not built yet." title="Print" aria-label="Print">${ic("file")}</button>
-          <button class="btn primary big" data-act="sync">${ic("sync")} Approve and sync to Dental4Windows</button>
-        </div>
+    const tabs = [["note", "Clinical note"], ["items", "Item numbers"], ["recall", "Recall and bookings"], ["patient", "For the patient"], ["referral", "Referral letter"]];
+    if (S.noteTab === "chart") S.noteTab = "note";
+    return `<div class="note-split">
+      <div class="card">
+        <div class="tabs" role="tablist">${tabs.map((t) => `<button class="tab ${S.noteTab === t[0] ? "on" : ""}" role="tab" data-act="notetab" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div>
+        <div class="card-body">${noteTabBody()}</div>
       </div>
-      <div class="tabs" role="tablist">${tabs.map((t) => `<button class="tab ${S.noteTab === t[0] ? "on" : ""}" role="tab" data-act="notetab" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div>
-      <div class="card-body">${noteTabBody()}</div></div>`;
+      <div class="card chart-card">
+        <div class="card-head"><h3>Chart</h3><span class="spacer"></span><span class="muted small">FDI</span></div>
+        <div class="card-body">${chartHTML()}</div>
+      </div>
+    </div>
+    <div class="approve-bar"><span class="muted small">Written from the 3 minute consult. Change anything before you approve.</span><span class="spacer"></span>
+      <button class="btn primary big" data-act="sync">${ic("sync")} Approve and save to Dental4Windows</button></div>`;
   }
 
   function noteTabBody() {
     const t = S.noteTab;
-    if (t === "note") return `<div class="note">
+    if (t === "note" && S.noteHTML) return `<div class="note" id="noteDoc">${S.noteHTML}</div>`;
+    if (t === "note") return `<div class="note" id="noteDoc">
       <div class="warn-banner" style="margin-bottom:16px">${ic("pen")} One thing to confirm: anaesthetic and material for the 46 filling were not said out loud.</div>
       <h4>Subjective</h4>
       <p class="editable" contenteditable="true">Sharp pain upper right on biting, 3 weeks, worse on release; cold sensitive, settles in 1 to 2 seconds. ${src("0:21")} Recurrent soreness lower left wisdom tooth region, twice this year. ${src("1:38")}</p>
       <p class="editable" contenteditable="true">Medical history: hypertension, amlodipine. No allergies. No changes. ${src("0:33")}</p>
       <h4>Objective</h4>
       <ul>
-        <li class="editable" contenteditable="true">16: large MOD amalgam, crack line through mesiolingual cusp. Bite test positive on release, cold normal and brief, not tender to percussion. ${src("1:09")}</li>
-        <li class="editable" contenteditable="true">46: occlusal caries; bitewings show shallow dentine involvement. ${src("2:01")}</li>
-        <li class="editable" contenteditable="true">38: partially erupted, operculum inflamed. ${src("1:31")}</li>
+        <li class="editable" data-tooth="16" contenteditable="true"><button class="tref" contenteditable="false" data-act="tooth" data-n="16">16</button> large MOD amalgam, crack line through mesiolingual cusp. Bite test positive on release, cold normal and brief, not tender to percussion. ${src("1:09")}</li>
+        <li class="editable" data-tooth="46" contenteditable="true"><button class="tref" contenteditable="false" data-act="tooth" data-n="46">46</button> occlusal caries; bitewings show shallow dentine involvement. ${src("2:01")}</li>
+        <li class="editable" data-tooth="38" contenteditable="true"><button class="tref" contenteditable="false" data-act="tooth" data-n="38">38</button> partially erupted, operculum inflamed. ${src("1:31")}</li>
         <li class="editable" contenteditable="true">Calculus lower anteriors. Gingiva otherwise healthy. ${src("2:01")}</li>
         <li class="editable" contenteditable="true">Radiographs: 2 bitewings (022 x2).</li>
       </ul>
       <h4>Assessment</h4>
       <ul>
-        <li class="editable" contenteditable="true">16 cracked tooth (mesiolingual cusp), pulp vital.</li>
-        <li class="editable" contenteditable="true">46 occlusal caries.</li>
-        <li class="editable" contenteditable="true">38 recurrent pericoronitis.</li>
+        <li class="editable" data-tooth="16" contenteditable="true">16 cracked tooth (mesiolingual cusp), pulp vital.</li>
+        <li class="editable" data-tooth="46" contenteditable="true">46 occlusal caries.</li>
+        <li class="editable" data-tooth="38" contenteditable="true">38 recurrent pericoronitis.</li>
       </ul>
       <h4>Plan</h4>
       <ul>
         <li class="editable" contenteditable="true">Today: scale and clean, topical fluoride, 46 O composite. <mark style="background:var(--amber-soft)">Local anaesthetic and material: to confirm.</mark> ${src("2:12")}</li>
-        <li class="editable" contenteditable="true">16: ceramic crown (613) with provisional (631). Gold crown discussed as alternative; risk of fracture and loss of tooth if untreated explained. Quote and fund estimate by practice manager. Avoid hard chewing on the right. ${src("2:24")}</li>
-        <li class="editable" contenteditable="true">38: referral to oral surgeon for removal; OPG at surgeon. ${src("2:46")}</li>
+        <li class="editable" data-tooth="16" contenteditable="true"><button class="tref" contenteditable="false" data-act="tooth" data-n="16">16</button> ceramic crown (613) with provisional (631). Gold crown discussed as alternative; risk of fracture and loss of tooth if untreated explained. Quote and fund estimate by practice manager. Avoid hard chewing on the right. ${src("2:24")}</li>
+        <li class="editable" data-tooth="38" contenteditable="true"><button class="tref" contenteditable="false" data-act="tooth" data-n="38">38</button> referral to oral surgeon for removal; OPG at surgeon. ${src("2:46")}</li>
         <li class="editable" contenteditable="true">Recall 6 months: exam, scale and clean. ${src("3:08")}</li>
       </ul>
       <h4>Consent</h4>
@@ -419,14 +443,21 @@
     const xmark = st === "missing" ? '<path d="M7 20 L25 34 M25 20 L7 34" stroke="#b7c0ca" stroke-width="1.5"/>' : "";
     return `<svg viewBox="0 0 32 38" aria-hidden="true"><g ${upper ? "" : 'transform="translate(0,38) scale(1,-1)"'} fill="${f}" stroke="${s}" stroke-width="1.5"${dash}>${roots}${crown}</g>${xmark}</svg>`;
   }
+  function markHl() { document.querySelectorAll("#noteDoc [data-tooth]").forEach((li) => li.classList.toggle("hl", +li.dataset.tooth === S.tooth)); }
+  function refreshChart() { const b = $(".chart-card .card-body"); if (b) b.innerHTML = chartHTML(); markHl(); }
+  const TOOTH_STATES = [["", "Sound"], ["existing", "Existing work"], ["plan", "Planned"], ["today", "Done today"], ["refer", "Referred"], ["missing", "Missing"]];
+  const chartOf = (n) => Object.assign({ s: "", label: "" }, D.chart[n] || {}, S.chartEdits[n] || {});
   function chartHTML() {
     const up = [18, 17, 16, 15, 14, 13, 12, 11, null, 21, 22, 23, 24, 25, 26, 27, 28];
     const lo = [48, 47, 46, 45, 44, 43, 42, 41, null, 31, 32, 33, 34, 35, 36, 37, 38];
-    const row = (arr) => arr.map((n) => n === null ? '<span class="mid"></span>' : `<button class="tooth ${S.tooth === n ? "sel" : ""}" data-act="tooth" data-n="${n}" aria-label="Tooth ${n}" title="Tooth ${n}">${n < 30 ? `<span class="num">${n}</span>` : ""}${toothSVG(n, (D.chart[n] || {}).s)}${n > 30 ? `<span class="num">${n}</span>` : ""}</button>`).join("");
-    const sel = D.chart[S.tooth];
+    const row = (arr) => arr.map((n) => n === null ? '<span class="mid"></span>' : `<button class="tooth ${S.tooth === n ? "sel" : ""}" data-act="tooth" data-n="${n}" aria-label="Tooth ${n}" title="Tooth ${n}">${n < 30 ? `<span class="num">${n}</span>` : ""}${toothSVG(n, chartOf(n).s)}${n > 30 ? `<span class="num">${n}</span>` : ""}</button>`).join("");
+    const c = chartOf(S.tooth);
     return `<div class="odo"><div class="odo-row">${row(up)}</div><div class="odo-row">${row(lo)}</div></div>
-      <div class="legend"><span><i style="background:#f8deb0;border:1px solid #a5650f"></i>Planned</span><span><i style="background:#c4e6d0;border:1px solid #1d7a46"></i>Done today</span><span><i style="background:#ded2f6;border:1px solid #6a3fc0"></i>Referred</span><span><i style="background:#d9dee5;border:1px solid #7c8794"></i>Existing</span><span><i style="border:1px dashed #b7c0ca"></i>Missing</span></div>
-      <div class="tooth-detail"><b>Tooth ${S.tooth}</b> <span class="muted">(FDI)</span><br>${sel ? sel.label : "Sound. Nothing recorded today."}</div>`;
+      <div class="tooth-edit">
+        <div class="row" style="gap:8px"><b>Tooth ${S.tooth}</b>${S.chartEdits[S.tooth] ? '<span class="pill grey">Changed</span>' : ""}</div>
+        <div class="pay-opts">${TOOTH_STATES.map((t) => `<button class="chip st-${t[0] || "sound"} ${c.s === t[0] ? "on" : ""}" data-act="tooth-state" data-v="${t[0]}">${t[1]}</button>`).join("")}</div>
+        <div class="editable tooth-label" contenteditable="true" id="toothLabel" data-n="${S.tooth}" aria-label="Note for tooth ${S.tooth}">${esc(c.label || "")}</div>
+      </div>`;
   }
 
   // ----- Sync -----
@@ -466,7 +497,7 @@
         ${synced ? `<div class="ok-banner">${ic("check")} Nothing to copy, nothing to paste.</div>
           <p>The plan is ready for Grace to quote. She gets a task now, with the fund estimate already worked out.</p>
           <a class="btn primary big" href="#/manager/quote">${ic("coins")} Build the quote</a>
-          <button class="btn" data-act="scribe-reset">Next patient</button>`
+          <button class="btn" data-act="next-patient">Back to today</button>`
         : `<p class="muted">Everything goes to the right place in the patient's file. You can carry on with the next patient.</p>`}
       </div></div>`;
   }
@@ -954,19 +985,24 @@
       case "consent-yes": S.consent = "yes"; S.consentAt = "10:00"; renderScribe(); break;
       case "consent-no": S.consent = "no"; renderScribe(); break;
       case "consent-undo": S.consent = null; renderScribe(); break;
+      case "start-appt": S.scribe = "consent"; S.consent = null; renderScribe(); window.scrollTo(0, 0); break;
+      case "next-patient": S.mDone = true; stopTimer(); Object.assign(S, { scribe: "day" }); renderScribe(); window.scrollTo(0, 0); break;
+      case "to-day": e.preventDefault(); stopTimer(); S.scribe = "day"; renderScribe(); break;
+      case "view-note": S.scribe = "synced"; renderScribe(); break;
+      case "tooth-state": { const n = S.tooth; S.chartEdits[n] = Object.assign({}, S.chartEdits[n] || {}, { s: el.dataset.v }); S.noteEdited = true; refreshChart(); break; }
       case "start": S.scribe = "consult"; S.playing = true; S.line = 0; S.word = 0; renderScribe(); break;
       case "toggle": S.playing = !S.playing; renderScribe(); break;
       case "speed": S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 4 : 1; renderScribe(); break;
       case "skip": S.line = D.script.length; S.word = 0; S.playing = false; renderScribe(); break;
       case "write": S.scribe = "writing"; renderScribe(); break;
       case "notetab": S.noteTab = el.dataset.tab; renderScribe(); break;
-      case "tooth": S.tooth = +el.dataset.n; renderScribe(); break;
+      case "tooth": S.tooth = +el.dataset.n; if (S.scribe === "note") refreshChart(); else renderScribe(); break;
       case "lang": S.ko = el.dataset.ko === "1"; renderScribe(); break;
       case "send-summary": toast("Sent to Margaret by email (demo: nothing is really sent)"); break;
       case "recall": { const labels = ["Recall set for June 2027", "Crown prep: offered 3 times to Margaret by email (demo)", "Crown fit will be booked when the lab date is known (demo)", "Reminder set for 31 Dec (demo)"]; toast(labels[+el.dataset.i]); el.disabled = true; el.innerHTML = ic("check") + " Done"; break; }
       case "sync": S.scribe = "sync"; S.syncStep = -1; renderScribe(); break;
       case "pmstab": S.pmsTab = el.dataset.tab; renderScribe(); break;
-      case "scribe-reset": stopTimer(); Object.assign(S, { consent: null, scribe: "consent", line: 0, word: 0, playing: false, noteTab: "note", syncStep: -1, pmsTab: "notes", noteEdited: false }); renderScribe(); break;
+      case "scribe-reset": stopTimer(); Object.assign(S, { consent: null, scribe: "day", chartEdits: {}, noteHTML: "", line: 0, word: 0, playing: false, noteTab: "note", syncStep: -1, pmsTab: "notes", noteEdited: false }); renderScribe(); break;
       // manager
       case "task": S.done[el.dataset.id] = el.checked; renderManager("week"); break;
       case "card": rowModal(+el.dataset.id); break;
@@ -1036,6 +1072,8 @@
     if (el.dataset.act === "search") { S.q = el.value; const pos = el.selectionStart; renderManager("money"); const s = $("#search"); s.focus(); s.setSelectionRange(pos, pos); }
     if (el.dataset.act === "sigtype") checkSign();
     if (el.classList.contains("editable")) S.noteEdited = true;
+    const nd = el.closest && el.closest("#noteDoc"); if (nd) S.noteHTML = nd.innerHTML;
+    if (el.id === "toothLabel") { const n = +el.dataset.n; S.chartEdits[n] = Object.assign({}, S.chartEdits[n] || {}, { label: el.textContent }); }
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.id === "payAmt") { e.preventDefault(); const b = $("[data-act=save-pay]"); if (b) b.click(); return; }

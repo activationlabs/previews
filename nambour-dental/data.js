@@ -7,6 +7,20 @@ window.DEMO = {
     email: "m.ellis@example.com", phone: "0400 000 000"
   },
 
+  // Today's book for Dr Shin. Only Margaret's consult is scripted.
+  today: [
+    { id: "a1", time: "8:30", name: "Tom Barker", age: 29, why: "Aligner check", mins: 15, state: "done", alert: "" },
+    { id: "a2", time: "8:45", name: "Oliver Grant", age: 9, why: "Child check-up", mins: 30, state: "done", alert: "" },
+    { id: "a3", time: "9:15", name: "Sofia Rossi", age: 23, why: "Wisdom teeth review", mins: 30, state: "done", alert: "" },
+    { id: "m", time: "10:00", name: "Margaret Ellis", age: 54, why: "Check-up and clean", mins: 45, state: "here", alert: "Amlodipine" },
+    { id: "a5", time: "10:45", name: "Ji-woo Park", age: 41, why: "New patient exam", mins: 45, state: "booked", alert: "", ko: true },
+    { id: "a6", time: "11:30", name: "Priya Nair", age: 47, why: "Root canal review, 36", mins: 30, state: "booked", alert: "", owes: 2150 },
+    { id: "a7", time: "1:30", name: "Hannah Lee", age: 34, why: "Whitening consult", mins: 20, state: "booked", alert: "" },
+    { id: "a8", time: "2:00", name: "Liam O'Connor", age: 38, why: "Review fillings 24, 25", mins: 20, state: "booked", alert: "", owes: 410 },
+    { id: "a9", time: "2:30", name: "Noah Whitfield", age: 31, why: "Veneer consult", mins: 30, state: "booked", alert: "" },
+    { id: "a10", time: "3:15", name: "Daniel Cho", age: 62, why: "Denture adjustment", mins: 20, state: "booked", alert: "Warfarin", ko: true }
+  ],
+
   // The scripted consult. pick = what the assistant notices as the line comes in.
   script: [
     { who: "dr", t: "0:04", text: "Morning Margaret, come on in. How have things been since your last visit?" },
