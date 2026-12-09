@@ -578,7 +578,7 @@
   function handoverCard() {
     return `<div class="card handover"><div class="ho-head"><span class="ho-ic">${ic("handover")}</span><b>Handover</b><span class="muted small">Sue, Wed 5:40pm</span></div>
       <ul class="ho-list">
-        <li>${who("ruth", "Ruth Kim")} has her denture try-in tomorrow 9:30 and ${who("lab", "the lab", "org")} still hasn't sent it. Ring them first thing.</li>
+        <li>${who("ruth", "Ruth Kim")} has her denture try-in tomorrow 9:30 and ${who("lab", "Coastline Dental Lab", "org")} still hasn't sent it. Ring them first thing.</li>
         <li>${who("liam", "Liam O'Connor")} said he'd pay the $410 today. If nothing by lunch, call him.</li>
         <li>${who("george", "George Patel")} is now on apixaban. Dr Shin needs to see that before his extraction.</li>
         <li>${who("a2", "Composite A2", "stock")} is down to 2. Please order today, we'll run out early next week.</li>
